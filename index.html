@@ -185,7 +185,7 @@
     let oxirgiJoylar = {};
     let bandJarayon = false;
 
-    document.getElementById("btnMafiya").addEventListener("click", () => {
+    document.getElementById("btnMafiya").onclick = function () => {
       menuEl.style.display = "none";
       mafiyaEl.style.display = "block";
       yuklash();
