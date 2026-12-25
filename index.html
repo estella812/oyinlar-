@@ -6,220 +6,288 @@
   <title>Estella — O‘yinlar</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    :root {
+      --bg-1: #0b091a;
+      --bg-2: #191438;
+      --card: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --text: #f5f4ff;
+      --muted: #b6b1dc;
+      --accent: #7c5cff;
+      --accent-2: #b56cff;
+      --mine: #18b66b;
+      --warn: #ffbe6b;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 20px;
-      background: #14122b;
-      color: #ffffff;
-      font-family: sans-serif;
+      min-height: 100vh;
+      padding: 22px 18px 32px;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(124, 92, 255, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(181, 108, 255, 0.20), transparent 42%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
       text-align: center;
     }
-    h2 { margin-top: 0; }
-    button {
-      border: 0;
-      border-radius: 14px;
-      color: #ffffff;
-      background: #2d2a55;
-      font-size: 16px;
-      cursor: pointer;
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
     }
-    .oyin {
-      display: block;
-      width: 100%;
-      padding: 18px;
-      margin: 12px 0;
+
+    h2 {
+      margin: 6px 0 8px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
     }
-    .orqa {
-      background: #3a3668;
-      padding: 10px 16px;
-      margin-bottom: 14px;
+
+    .subtitle {
+      margin: 0 0 22px;
+      color: var(--muted);
       font-size: 14px;
     }
-    #holat {
-      margin: 10px 0 8px;
-      font-size: 15px;
-      color: #d8d4ff;
+
+    button {
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      color: var(--text);
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    #xabar {
-      margin: 0 0 14px;
+
+    button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(181, 108, 255, 0.55);
+      background: rgba(124, 92, 255, 0.22);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .oyin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 18px 20px;
+      margin: 12px 0;
+      font-size: 17px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .orqa {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
       font-size: 13px;
-      color: #ffb86c;
+      color: var(--muted);
+    }
+
+    #holat {
+      margin: 10px 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #e6e2ff;
+    }
+
+    #xabar {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--warn);
       min-height: 18px;
     }
+
     #joylar {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
+      gap: 9px;
     }
+
     #joylar button {
-      padding: 12px 4px;
+      padding: 10px 5px;
       font-size: 12px;
-      line-height: 1.3;
-      min-height: 54px;
+      line-height: 1.25;
+      min-height: 56px;
+      border-radius: 14px;
       word-break: break-word;
     }
-    #joylar button.band { background: #6b5cf6; }
-    #joylar button.meniki { background: #1f9d55; }
+
+    #joylar button.band {
+      background: linear-gradient(145deg, rgba(124, 92, 255, 0.72), rgba(90, 62, 214, 0.72));
+      border-color: rgba(196, 178, 255, 0.45);
+      box-shadow: 0 6px 18px rgba(124, 92, 255, 0.28);
+    }
+
+    #joylar button.meniki {
+      background: linear-gradient(145deg, #1ec978, #128b52);
+      border-color: rgba(143, 255, 202, 0.55);
+      box-shadow: 0 6px 18px rgba(24, 182, 107, 0.32);
+    }
   </style>
 </head>
 <body>
-  <div id="menu">
-    <h2>"˚₊‧ 𝓔𝓼𝓽𝓮𝓵𝓵𝓪 ‧₊˚"</h2>
-    <p>O‘yinni tanlang</p>
-    <button class="oyin" id="btnMafiya">🎭 Mafiya</button>
-    <button class="oyin" id="btnUno">🃏 Uno</button>
-    <button class="oyin" id="btnZakovat">🧠 Zakovat</button>
-    <button class="oyin" id="btnKrokodil">🐊 Krokodil</button>
-  </div>
+  <div class="container">
+    <div id="menu">
+      <h2>˚₊‧ 𝓔𝓼𝓽𝓮𝓵𝓵𝓪 ‧₊˚</h2>
+      <p class="subtitle">O‘yinni tanlang</p>
+      <button class="oyin" id="btnMafiya">🎭 Mafiya</button>
+      <button class="oyin" id="btnUno">🃏 Uno</button>
+      <button class="oyin" id="btnZakovat">🧠 Zakovat</button>
+      <button class="oyin" id="btnKrokodil">🐊 Krokodil</button>
+    </div>
 
-  <div id="mafiya" style="display:none;">
-    <button class="orqa" id="btnOrqa">← Menyuga qaytish</button>
-    <h2>🎭 Mafiya lobbisi</h2>
-    <div id="holat">O‘tirganlar: 0/30 (kamida 6)</div>
-    <div id="xabar">Ulanmoqda...</div>
-    <div id="joylar"></div>
+    <div id="mafiya" style="display:none;">
+      <button class="orqa" id="btnOrqa">← Menyuga qaytish</button>
+      <h2>🎭 Mafiya</h2>
+      <div id="holat">O‘tirganlar: 0/30 (kamida 6)</div>
+      <div id="xabar"></div>
+      <div id="joylar"></div>
+    </div>
   </div>
 
   <script>
+    const DB_URL = "https://oyinlar-74d55-default-rtdb.firebaseio.com/mafia/joylar";
     const menuEl = document.getElementById("menu");
     const mafiyaEl = document.getElementById("mafiya");
     const holatEl = document.getElementById("holat");
     const xabarEl = document.getElementById("xabar");
     const joylarEl = document.getElementById("joylar");
 
-    document.getElementById("btnMafiya").addEventListener("click", () => {
-      menuEl.style.display = "none";
-      mafiyaEl.style.display = "block";
-    });
-    document.getElementById("btnOrqa").addEventListener("click", () => {
-      mafiyaEl.style.display = "none";
-      menuEl.style.display = "block";
-    });
-    ["btnUno", "btnZakovat", "btnKrokodil"].forEach((id) => {
-      document.getElementById(id).addEventListener("click", () => {
-        alert("⏳ Tez orada qo'shiladi!");
-      });
-    });
-
-    const JAMI_JOY = 30;
-    const tugmalar = [];
-    for (let i = 1; i <= JAMI_JOY; i++) {
-      const btn = document.createElement("button");
-      btn.textContent = String(i);
-      btn.dataset.joy = String(i);
-      joylarEl.appendChild(btn);
-      tugmalar.push(btn);
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
     }
 
-    window.joyniBosishHandler = () => {
-      xabarEl.textContent = "⏳ Firebase yuklanmoqda, biroz kuting...";
-    };
-
-    tugmalar.forEach((btn) => {
-      btn.addEventListener("click", () => window.joyniBosishHandler(btn.dataset.joy));
-    });
-  </script>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyC_Xj9HEbAb_iBERTa23MAQ3cxKZ5m-X5Q",
-      authDomain: "oyinlar-74d55.firebaseapp.com",
-      databaseURL: "https://oyinlar-74d55-default-rtdb.firebaseio.com",
-      projectId: "oyinlar-74d55",
-      storageBucket: "oyinlar-74d55.firebasestorage.app",
-      messagingSenderId: "687931973675",
-      appId: "1:687931973675:web:f88fec28197e78ae3b0a6e",
-      measurementId: "G-9ER5Y1FSP2"
-    };
-    const holatEl = document.getElementById("holat");
-    const xabarEl = document.getElementById("xabar");
-    const joylarEl = document.getElementById("joylar");
-    const tugmalar = Array.from(joylarEl.querySelectorAll("button"));
-
-    const tg = window.Telegram?.WebApp;
-    tg?.ready();
-    tg?.expand();
-
-    const tgUser = tg?.initDataUnsafe?.user;
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
     let mehmonId = sessionStorage.getItem("estella_guest_id");
     if (!mehmonId) {
       mehmonId = "mehmon_" + Math.random().toString(36).slice(2, 8);
       sessionStorage.setItem("estella_guest_id", mehmonId);
     }
 
-    const menId = String(tgUser?.id || mehmonId);
-    const menIsm = (tgUser?.first_name  tgUser?.username  "Mehmon").slice(0, 14);
+    const menId = String((tgUser && tgUser.id) || mehmonId);
+    const menIsm = String((tgUser && (tgUser.first_name  tgUser.username))  "Mehmon").slice(0, 14);
 
     let oxirgiJoylar = {};
+    let bandJarayon = false;
 
-    try {
-      const app = initializeApp(firebaseConfig);
-      const db = getDatabase(app);
-      const joylarRef = ref(db, "mafia/joylar");
+    document.getElementById("btnMafiya").addEventListener("click", () => {
+      menuEl.style.display = "none";
+      mafiyaEl.style.display = "block";
+      yuklash();
+    });
 
-      function yangila() {
-        let bandSoni = 0;
-        for (let i = 1; i <= 30; i++) {
-          const key = String(i);
-          const egasi = oxirgiJoylar[key];
-          const btn = tugmalar[i - 1];
-          btn.className = "";
+    document.getElementById("btnOrqa").addEventListener("click", () => {
+      mafiyaEl.style.display = "none";
+      menuEl.style.display = "block";
+    });
 
-          if (egasi) {
-            bandSoni++;
-            btn.textContent = ${i}. ${egasi.ism};
-            btn.className = egasi.uid === menId ? "meniki" : "band";
-          } else {
-            btn.textContent = String(i);
-          }
-        }
-        holatEl.textContent = O‘tirganlar: ${bandSoni}/30 (kamida 6);
-      }
+    ["btnUno", "btnZakovat", "btnKrokodil"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", () => {
+        alert("⏳ Tez orada qo'shiladi!");
+      });
+    });
 
-      window.joyniBosishHandler = async (key) => {
-        try {
-          const egasi = oxirgiJoylar[key];
-          if (egasi && egasi.uid !== menId) {
-            xabarEl.textContent = Bu joyni ${egasi.ism} egallagan.;
-            return;
-          }
-          if (egasi && egasi.uid === menId) {
-            await remove(ref(db, mafia/joylar/${key}));
-            xabarEl.textContent = "";
-            return;
-          }
-          for (const [k, v] of Object.entries(oxirgiJoylar)) {
-            if (v && v.uid === menId) {
-              await remove(ref(db, mafia/joylar/${k}));
-            }
-          }
-          await set(ref(db, mafia/joylar/${key}), {
-            uid: menId,
-            ism: menIsm
-          });
-          xabarEl.textContent = "";
-        } catch (err) {
-          xabarEl.textContent = "Xato (yozish): " + (err?.message || err);
-        }
-      };
-
-      onValue(
-        joylarRef,
-        (snapshot) => {
-          oxirgiJoylar = snapshot.val() || {};
-          xabarEl.textContent = "";
-          yangila();
-        },
-        (err) => {
-          xabarEl.textContent = "Xato (o‘qish): " + (err?.message || err);
-        }
-      );
-    } catch (err) {
-      xabarEl.textContent = "Firebase xatosi: " + (err?.message || err);
+    const tugmalar = [];
+    for (let i = 1; i <= 30; i++) {
+      const btn = document.createElement("button");
+      btn.textContent = String(i);
+      btn.addEventListener("click", () => joyniBosish(String(i)));
+      joylarEl.appendChild(btn);
+      tugmalar.push(btn);
     }
+
+    function chizish() {
+      let bandSoni = 0;
+      for (let i = 1; i <= 30; i++) {
+        const key = String(i);
+        const egasi = oxirgiJoylar[key];
+        const btn = tugmalar[i - 1];
+        btn.className = "";
+        if (egasi) {
+          bandSoni++;
+          btn.textContent = i + ". " + egasi.ism;
+          btn.className = egasi.uid === menId ? "meniki" : "band";
+        } else {
+          btn.textContent = String(i);
+        }
+      }
+      holatEl.textContent = "O‘tirganlar: " + bandSoni + "/30 (kamida 6)";
+    }
+
+    async function yuklash() {
+      try {
+        const res = await fetch(DB_URL + ".json?t=" + Date.now());
+        if (!res.ok) {
+          xabarEl.textContent = "Baza xatosi: " + res.status;
+          return;
+        }
+        const data = await res.json();
+        oxirgiJoylar = data || {};
+        xabarEl.textContent = "";
+        chizish();
+      } catch (e) {
+        xabarEl.textContent = "Internet/ulanish xatosi: " + (e.message || e);
+      }
+    }
+
+    async function joyniBosish(key) {
+      if (bandJarayon) return;
+      bandJarayon = true;
+      try {
+        const egasi = oxirgiJoylar[key];
+        if (egasi && egasi.uid !== menId) {
+          xabarEl.textContent = "Bu joyni " + egasi.ism + " egallagan.";
+          return;
+        }
+        if (egasi && egasi.uid === menId) {
+          await fetch(DB_URL + "/" + key + ".json", { method: "DELETE" });
+          xabarEl.textContent = "";
+          await yuklash();
+          return;
+        }
+        for (const [k, v] of Object.entries(oxirgiJoylar)) {
+          if (v && v.uid === menId) {
+            await fetch(DB_URL + "/" + k + ".json", { method: "DELETE" });
+          }
+        }
+        const res = await fetch(DB_URL + "/" + key + ".json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uid: menId, ism: menIsm })
+        });
+        if (!res.ok) {
+          xabarEl.textContent = "Yozish xatosi: " + res.status;
+          return;
+        }
+        xabarEl.textContent = "";
+        await yuklash();
+      } catch (e) {
+        xabarEl.textContent = "Xato: " + (e.message || e);
+      } finally {
+        bandJarayon = false;
+      }
+    }
+
+    setInterval(() => {
+      if (mafiyaEl.style.display !== "none") {
+        yuklash();
+      }
+    }, 2500);
   </script>
 </body>
 </html>
