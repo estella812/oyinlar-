@@ -3,291 +3,142 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Estella — O‘yinlar</title>
+  <title>Estella</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root {
-      --bg-1: #0b091a;
-      --bg-2: #191438;
-      --card: rgba(255, 255, 255, 0.06);
-      --card-border: rgba(255, 255, 255, 0.14);
-      --text: #f5f4ff;
-      --muted: #b6b1dc;
-      --accent: #7c5cff;
-      --accent-2: #b56cff;
-      --mine: #18b66b;
-      --warn: #ffbe6b;
-    }
-
-    * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      min-height: 100vh;
-      padding: 22px 18px 32px;
-      background:
-        radial-gradient(circle at 20% 10%, rgba(124, 92, 255, 0.28), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(181, 108, 255, 0.20), transparent 42%),
-        linear-gradient(160deg, var(--bg-1), var(--bg-2));
-      color: var(--text);
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      padding: 20px;
+      background: #14122b;
+      color: #fff;
+      font-family: sans-serif;
       text-align: center;
     }
-
-    .container {
-      max-width: 520px;
-      margin: 0 auto;
-    }
-
-    h2 {
-      margin: 6px 0 8px;
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-
-    .subtitle {
-      margin: 0 0 22px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
+    .box { max-width: 500px; margin: 0 auto; }
     button {
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      color: var(--text);
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      font-family: inherit;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    button:hover {
-      transform: translateY(-1px);
-      border-color: rgba(181, 108, 255, 0.55);
-      background: rgba(124, 92, 255, 0.22);
-    }
-
-    button:active {
-      transform: scale(0.97);
-    }
-
-    .oyin {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
       width: 100%;
-      padding: 18px 20px;
-      margin: 12px 0;
-      font-size: 17px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      padding: 16px;
+      margin: 10px 0;
+      border: 0;
+      border-radius: 14px;
+      background: #2f2b5e;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
     }
-
-    .orqa {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 10px 16px;
-      margin-bottom: 14px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    #holat {
-      margin: 10px 0 6px;
-      font-size: 15px;
-      font-weight: 600;
-      color: #e6e2ff;
-    }
-
-    #xabar {
-      margin: 0 0 16px;
-      font-size: 13px;
-      color: var(--warn);
-      min-height: 18px;
-    }
-
+    .orqa { width: auto; padding: 10px 16px; background: #443f80; font-size: 14px; }
     #joylar {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 9px;
+      gap: 8px;
+      margin-top: 14px;
     }
-
-    #joylar button {
-      padding: 10px 5px;
-      font-size: 12px;
-      line-height: 1.25;
-      min-height: 56px;
-      border-radius: 14px;
-      word-break: break-word;
-    }
-
-    #joylar button.band {
-      background: linear-gradient(145deg, rgba(124, 92, 255, 0.72), rgba(90, 62, 214, 0.72));
-      border-color: rgba(196, 178, 255, 0.45);
-      box-shadow: 0 6px 18px rgba(124, 92, 255, 0.28);
-    }
-
-    #joylar button.meniki {
-      background: linear-gradient(145deg, #1ec978, #128b52);
-      border-color: rgba(143, 255, 202, 0.55);
-      box-shadow: 0 6px 18px rgba(24, 182, 107, 0.32);
-    }
+    #joylar button { margin: 0; padding: 10px 4px; font-size: 12px; min-height: 50px; }
+    #joylar button.band { background: #6b5cf6; }
+    #joylar button.meniki { background: #1f9d55; }
+    #xabar { color: #ffb86c; font-size: 13px; min-height: 18px; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="box">
     <div id="menu">
       <h2>˚₊‧ 𝓔𝓼𝓽𝓮𝓵𝓵𝓪 ‧₊˚</h2>
-      <p class="subtitle">O‘yinni tanlang</p>
-      <button class="oyin" id="btnMafiya">🎭 Mafiya</button>
-      <button class="oyin" id="btnUno">🃏 Uno</button>
-      <button class="oyin" id="btnZakovat">🧠 Zakovat</button>
-      <button class="oyin" id="btnKrokodil">🐊 Krokodil</button>
+      <p>O‘yinni tanlang</p>
+      <button type="button" onclick="ochMafiya()">🎭 Mafiya</button>
+      <button type="button" onclick="alert('⏳ Tez orada qo\'shiladi!')">🃏 Uno</button>
+      <button type="button" onclick="alert('⏳ Tez orada qo\'shiladi!')">🧠 Zakovat</button>
+      <button type="button" onclick="alert('⏳ Tez orada qo\'shiladi!')">🐊 Krokodil</button>
     </div>
 
     <div id="mafiya" style="display:none;">
-      <button class="orqa" id="btnOrqa">← Menyuga qaytish</button>
+      <button type="button" class="orqa" onclick="yopMafiya()">← Menyuga qaytish</button>
       <h2>🎭 Mafiya</h2>
-      <div id="holat">O‘tirganlar: 0/30 (kamida 6)</div>
+      <div id="holat">O‘tirganlar: 0/30</div>
       <div id="xabar"></div>
       <div id="joylar"></div>
     </div>
   </div>
 
   <script>
-    const DB_URL = "https://oyinlar-74d55-default-rtdb.firebaseio.com/mafia/joylar";
-    const menuEl = document.getElementById("menu");
-    const mafiyaEl = document.getElementById("mafiya");
-    const holatEl = document.getElementById("holat");
-    const xabarEl = document.getElementById("xabar");
-    const joylarEl = document.getElementById("joylar");
+    var DB_URL = "https://oyinlar-74d55-default-rtdb.firebaseio.com/mafia/joylar";
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
 
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+    var tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    var menId = String((tgUser && tgUser.id) || "mehmon_1");
+    var menIsm = String((tgUser && (tgUser.first_name  tgUser.username))  "Mehmon").slice(0, 14);
+    var joylarData = {};
+    var timer = null;
 
-    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-    let mehmonId = sessionStorage.getItem("estella_guest_id");
-    if (!mehmonId) {
-      mehmonId = "mehmon_" + Math.random().toString(36).slice(2, 8);
-      sessionStorage.setItem("estella_guest_id", mehmonId);
-    }
-
-    const menId = String((tgUser && tgUser.id) || mehmonId);
-    const menIsm = String((tgUser && (tgUser.first_name  tgUser.username))  "Mehmon").slice(0, 14);
-
-    let oxirgiJoylar = {};
-    let bandJarayon = false;
-
-    document.getElementById("btnMafiya").onclick = function () => {
-      menuEl.style.display = "none";
-      mafiyaEl.style.display = "block";
+    function ochMafiya() {
+      document.getElementById("menu").style.display = "none";
+      document.getElementById("mafiya").style.display = "block";
+      chizJoylar();
       yuklash();
-    });
-
-    document.getElementById("btnOrqa").addEventListener("click", () => {
-      mafiyaEl.style.display = "none";
-      menuEl.style.display = "block";
-    });
-
-    ["btnUno", "btnZakovat", "btnKrokodil"].forEach((id) => {
-      document.getElementById(id).addEventListener("click", () => {
-        alert("⏳ Tez orada qo'shiladi!");
-      });
-    });
-
-    const tugmalar = [];
-    for (let i = 1; i <= 30; i++) {
-      const btn = document.createElement("button");
-      btn.textContent = String(i);
-      btn.addEventListener("click", () => joyniBosish(String(i)));
-      joylarEl.appendChild(btn);
-      tugmalar.push(btn);
+      clearInterval(timer);
+      timer = setInterval(yuklash, 3000);
     }
 
-    function chizish() {
-      let bandSoni = 0;
-      for (let i = 1; i <= 30; i++) {
-        const key = String(i);
-        const egasi = oxirgiJoylar[key];
-        const btn = tugmalar[i - 1];
-        btn.className = "";
+    function yopMafiya() {
+      clearInterval(timer);
+      document.getElementById("mafiya").style.display = "none";
+      document.getElementById("menu").style.display = "block";
+    }
+
+    function chizJoylar() {
+      var wrap = document.getElementById("joylar");
+      wrap.innerHTML = "";
+      var band = 0;
+      for (var i = 1; i <= 30; i++) {
+        var k = String(i);
+        var egasi = joylarData[k];
+        var btn = document.createElement("button");
+        btn.type = "button";
         if (egasi) {
-          bandSoni++;
+          band++;
           btn.textContent = i + ". " + egasi.ism;
           btn.className = egasi.uid === menId ? "meniki" : "band";
         } else {
           btn.textContent = String(i);
         }
+        (function(key) {
+          btn.onclick = function() { bosJoy(key); };
+        })(k);
+        wrap.appendChild(btn);
       }
-      holatEl.textContent = "O‘tirganlar: " + bandSoni + "/30 (kamida 6)";
+      document.getElementById("holat").textContent = "O‘tirganlar: " + band + "/30";
     }
 
-    async function yuklash() {
-      try {
-        const res = await fetch(DB_URL + ".json?t=" + Date.now());
-        if (!res.ok) {
-          xabarEl.textContent = "Baza xatosi: " + res.status;
-          return;
-        }
-        const data = await res.json();
-        oxirgiJoylar = data || {};
-        xabarEl.textContent = "";
-        chizish();
-      } catch (e) {
-        xabarEl.textContent = "Internet/ulanish xatosi: " + (e.message || e);
-      }
-    }
-
-    async function joyniBosish(key) {
-      if (bandJarayon) return;
-      bandJarayon = true;
-      try {
-        const egasi = oxirgiJoylar[key];
-        if (egasi && egasi.uid !== menId) {
-          xabarEl.textContent = "Bu joyni " + egasi.ism + " egallagan.";
-          return;
-        }
-        if (egasi && egasi.uid === menId) {
-          await fetch(DB_URL + "/" + key + ".json", { method: "DELETE" });
-          xabarEl.textContent = "";
-          await yuklash();
-          return;
-        }
-        for (const [k, v] of Object.entries(oxirgiJoylar)) {
-          if (v && v.uid === menId) {
-            await fetch(DB_URL + "/" + k + ".json", { method: "DELETE" });
-          }
-        }
-        const res = await fetch(DB_URL + "/" + key + ".json", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ uid: menId, ism: menIsm })
+    function yuklash() {
+      fetch(DB_URL + ".json?t=" + Date.now())
+        .then(function(r) { return r.ok ? r.json() : Promise.reject("HTTP " + r.status); })
+        .then(function(d) {
+          joylarData = d || {};
+          document.getElementById("xabar").textContent = "";
+          chizJoylar();
+        })
+        .catch(function(e) {
+          document.getElementById("xabar").textContent = "Baza: " + e;
         });
-        if (!res.ok) {
-          xabarEl.textContent = "Yozish xatosi: " + res.status;
-          return;
-        }
-        xabarEl.textContent = "";
-        await yuklash();
-      } catch (e) {
-        xabarEl.textContent = "Xato: " + (e.message || e);
-      } finally {
-        bandJarayon = false;
-      }
     }
-
-    setInterval(() => {
-      if (mafiyaEl.style.display !== "none") {
-        yuklash();
+    function bosJoy(key) {
+      var egasi = joylarData[key];
+      if (egasi && egasi.uid !== menId) {
+        document.getElementById("xabar").textContent = "Band: " + egasi.ism;
+        return;
       }
-    }, 2500);
+      var method = (egasi && egasi.uid === menId) ? "DELETE" : "PUT";
+      var opts = { method: method };
+      if (method === "PUT") {
+        opts.headers = { "Content-Type": "application/json" };
+        opts.body = JSON.stringify({ uid: menId, ism: menIsm });
+      }
+      fetch(DB_URL + "/" + key + ".json", opts)
+        .then(function(r) { return r.ok ? yuklash() : Promise.reject("HTTP " + r.status); })
+        .catch(function(e) {
+          document.getElementById("xabar").textContent = "Yozish: " + e;
+        });
+    }
   </script>
 </body>
 </html>
