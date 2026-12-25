@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O'yinlar</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body { margin:0; padding:20px; background:#14122b; color:white; font-family:sans-serif; text-align:center; }
+button { border:0; border-radius:16px; color:white; background:#2d2a55; font-size:18px; cursor:pointer; }
+.oyin { display:block; width:100%; padding:20px; margin:12px 0; }
+#joylar { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+#joylar button { padding:14px 0; }
+#joylar button.band { background:#8b5cf6; font-size:12px; }
+</style>
+</head>
+<body>
+<div id="menu">
+<h2>⋆˚✧ 𝓔𝓼𝓽𝓮𝓵𝓵𝓪 ✧˚⋆</h2>
+<p>O'yinni tanlang</p>
+<button class="oyin" onclick="ochish()">🕵️ Mafiya</button>
+<button class="oyin" onclick="tezOrada()">🃏 Uno</button>
+<button class="oyin" onclick="tezOrada()">🧠 Zakovat</button>
+<button class="oyin" onclick="tezOrada()">🐊 Krokodil</button>
+<p id="xabar"></p>
+</div>
+<div id="mafia" hidden>
+<h2>🕵️ Mafiya xonasi</h2>
+<p id="holat">O'tirganlar: 0/30 (kamida 6)</p>
+<div id="joylar"></div>
+<button class="oyin" onclick="qaytish()">⬅️ Orqaga</button>
+</div>
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+const ism = tg.initDataUnsafe?.user?.first_name || "Siz";
+const menu = document.getElementById("menu");
+const mafia = document.getElementById("mafia");
+const joylar = document.getElementById("joylar");
+for (let i = 1; i <= 30; i++) {
+  const joy = document.createElement("button");
+  joy.textContent = i;
+  joy.onclick = () => {
+    joylar.querySelectorAll("button").forEach((b, n) => { b.textContent = n + 1; b.className = ""; });
+    joy.textContent = ism;
+    joy.className = "band";
+    document.getElementById("holat").textContent = "O'tirganlar: 1/30 (kamida 6)";
+  };
+  joylar.appendChild(joy);
+}
+function ochish() { menu.hidden = true; mafia.hidden = false; }
+function qaytish() { mafia.hidden = true; menu.hidden = false; }
+function tezOrada() { document.getElementById("xabar").textContent = "⏳ Tez orada qo'shiladi!"; }
+</script>
+</body>
+</html>
