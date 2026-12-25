@@ -1,144 +1,235 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Estella</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #14122b;
-      color: #fff;
-      font-family: sans-serif;
-      text-align: center;
-    }
-    .box { max-width: 500px; margin: 0 auto; }
-    button {
-      width: 100%;
-      padding: 16px;
-      margin: 10px 0;
-      border: 0;
-      border-radius: 14px;
-      background: #2f2b5e;
-      color: #fff;
-      font-size: 16px;
-      cursor: pointer;
-    }
-    .orqa { width: auto; padding: 10px 16px; background: #443f80; font-size: 14px; }
-    #joylar {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-top: 14px;
-    }
-    #joylar button { margin: 0; padding: 10px 4px; font-size: 12px; min-height: 50px; }
-    #joylar button.band { background: #6b5cf6; }
-    #joylar button.meniki { background: #1f9d55; }
-    #xabar { color: #ffb86c; font-size: 13px; min-height: 18px; }
-  </style>
-</head>
-<body>
-  <div class="box">
-    <div id="menu">
-      <h2>˚₊‧ 𝓔𝓼𝓽𝓮𝓵𝓵𝓪 ‧₊˚</h2>
-      <p>O‘yinni tanlang</p>
-      <button type="button" onclick="ochMafiya()">🎭 Mafiya</button>
-      <button type="button" onclick="alert('⏳ Tez orada qo\'shiladi!')">🃏 Uno</button>
-      <button type="button" onclick="alert('⏳ Tez orada qo\'shiladi!')">🧠 Zakovat</button>
-      <button type="button" onclick="alert('⏳ Tez orada qo\'shiladi!')">🐊 Krokodil</button>
-    </div>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estella</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-    <div id="mafiya" style="display:none;">
-      <button type="button" class="orqa" onclick="yopMafiya()">← Menyuga qaytish</button>
-      <h2>🎭 Mafiya</h2>
-      <div id="holat">O‘tirganlar: 0/30</div>
-      <div id="xabar"></div>
-      <div id="joylar"></div>
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #141126;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  padding: 35px 10px;
+}
+
+.logo {
+  font-size: 38px;
+  font-weight: bold;
+  color: #c7a5ff;
+  text-shadow: 0 0 18px #9747ff;
+}
+
+.subtitle {
+  color: #aaa2c7;
+  margin-top: 10px;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+}
+
+h2 {
+  color: #d5baff;
+  margin-top: 25px;
+}
+
+.game {
+  background: #211b3c;
+  border: 1px solid #59418b;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 13px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.game h3 {
+  margin: 0 0 7px;
+}
+
+.game p {
+  margin: 0;
+  color: #aaa2c7;
+  font-size: 13px;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  background: linear-gradient(135deg, #8147ff, #b34dff);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.section {
+  background: #211b3c;
+  padding: 20px;
+  border-radius: 16px;
+  margin-top: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 12px 0;
+  border: 1px solid #7456a8;
+  border-radius: 10px;
+  background: #141126;
+  color: white;
+  font-size: 16px;
+}
+
+.full {
+  width: 100%;
+}
+
+.hidden {
+  display: none;
+}
+
+#message {
+  color: #d5baff;
+  text-align: center;
+  margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">˚₊‧ 𝓔𝓼𝓽𝓮𝓵𝓵𝓪 ‧₊˚</div>
+  <div class="subtitle">Play • Connect • Enjoy</div>
+</header>
+
+<div class="container">
+
+  <h2>🎮 O‘yinlar</h2>
+
+  <div class="game">
+    <div>
+      <h3>🕵️ Mafia</h3>
+      <p>Strategiya va sirli rollar</p>
     </div>
+    <button onclick="selectGame('Mafia')">Kirish</button>
   </div>
 
-  <script>
-    var DB_URL = "https://oyinlar-74d55-default-rtdb.firebaseio.com/mafia/joylar";
-    var tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+  <div class="game">
+    <div>
+      <h3>🃏 UNO</h3>
+      <p>Do‘stlar bilan karta o‘yini</p>
+    </div>
+    <button onclick="selectGame('UNO')">Kirish</button>
+  </div>
 
-    var tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-    var menId = String((tgUser && tgUser.id) || "mehmon_1");
-    var menIsm = String((tgUser && (tgUser.first_name  tgUser.username))  "Mehmon").slice(0, 14);
-    var joylarData = {};
-    var timer = null;
+  <div class="game">
+    <div>
+      <h3>🧠 Zakovat</h3>
+      <p>Bilim va mantiq bellashuvi</p>
+    </div>
+    <button onclick="selectGame('Zakovat')">Kirish</button>
+  </div>
 
-    function ochMafiya() {
-      document.getElementById("menu").style.display = "none";
-      document.getElementById("mafiya").style.display = "block";
-      chizJoylar();
-      yuklash();
-      clearInterval(timer);
-      timer = setInterval(yuklash, 3000);
-    }
+  <div class="game">
+    <div>
+      <h3>🎭 Krokodil</h3>
+      <p>So‘zlarni imo-ishora bilan topish</p>
+    </div>
+    <button onclick="selectGame('Krokodil')">Kirish</button>
+  </div>
 
-    function yopMafiya() {
-      clearInterval(timer);
-      document.getElementById("mafiya").style.display = "none";
-      document.getElementById("menu").style.display = "block";
-    }
+  <div id="roomSection" class="section hidden">
+    <h2 id="selectedGame">O‘yin</h2>
 
-    function chizJoylar() {
-      var wrap = document.getElementById("joylar");
-      wrap.innerHTML = "";
-      var band = 0;
-      for (var i = 1; i <= 30; i++) {
-        var k = String(i);
-        var egasi = joylarData[k];
-        var btn = document.createElement("button");
-        btn.type = "button";
-        if (egasi) {
-          band++;
-          btn.textContent = i + ". " + egasi.ism;
-          btn.className = egasi.uid === menId ? "meniki" : "band";
-        } else {
-          btn.textContent = String(i);
-        }
-        (function(key) {
-          btn.onclick = function() { bosJoy(key); };
-        })(k);
-        wrap.appendChild(btn);
-      }
-      document.getElementById("holat").textContent = "O‘tirganlar: " + band + "/30";
-    }
+    <button class="full" onclick="publicRoom()">
+      🌐 Ochiq xonaga kirish
+    </button>
 
-    function yuklash() {
-      fetch(DB_URL + ".json?t=" + Date.now())
-        .then(function(r) { return r.ok ? r.json() : Promise.reject("HTTP " + r.status); })
-        .then(function(d) {
-          joylarData = d || {};
-          document.getElementById("xabar").textContent = "";
-          chizJoylar();
-        })
-        .catch(function(e) {
-          document.getElementById("xabar").textContent = "Baza: " + e;
-        });
-    }
-    function bosJoy(key) {
-      var egasi = joylarData[key];
-      if (egasi && egasi.uid !== menId) {
-        document.getElementById("xabar").textContent = "Band: " + egasi.ism;
-        return;
-      }
-      var method = (egasi && egasi.uid === menId) ? "DELETE" : "PUT";
-      var opts = { method: method };
-      if (method === "PUT") {
-        opts.headers = { "Content-Type": "application/json" };
-        opts.body = JSON.stringify({ uid: menId, ism: menIsm });
-      }
-      fetch(DB_URL + "/" + key + ".json", opts)
-        .then(function(r) { return r.ok ? yuklash() : Promise.reject("HTTP " + r.status); })
-        .catch(function(e) {
-          document.getElementById("xabar").textContent = "Yozish: " + e;
-        });
-    }
-  </script>
+    <hr style="border-color:#59418b; margin:22px 0;">
+
+    <h3>🔐 Maxsus xona</h3>
+    <p style="color:#aaa2c7">
+      Xona kodini kiriting:
+    </p>
+
+    <input
+      type="text"
+      id="roomCode"
+      placeholder="Maxsus xona kodi"
+    >
+
+    <button class="full" onclick="privateRoom()">
+      Kod orqali kirish
+    </button>
+
+    <p id="message"></p>
+  </div>
+
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+let currentGame = "";
+
+function selectGame(game) {
+  currentGame = game;
+
+  document.getElementById("selectedGame").innerText =
+    "🎮 " + game;
+
+  document.getElementById("roomSection").classList.remove("hidden");
+
+  document.getElementById("message").innerText = "";
+
+  document.getElementById("roomSection").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function publicRoom() {
+  document.getElementById("message").innerText =
+    currentGame + " ochiq xonalari tez orada ulanadi.";
+}
+
+function privateRoom() {
+  const code = document.getElementById("roomCode").value.trim();
+
+  if (!code) {
+    document.getElementById("message").innerText =
+      "Iltimos, xona kodini kiriting.";
+    return;
+  }
+
+  document.getElementById("message").innerText =
+    "Xona kodi tekshirish tizimiga hali ulanmagan.";
+}
+</script>
+
 </body>
 </html>
