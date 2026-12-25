@@ -1,143 +1,225 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>O'yinlar</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-body { margin:0; padding:20px; background:#14122b; color:white; font-family:sans-serif; text-align:center; }
-button { border:0; border-radius:16px; color:white; background:#2d2a55; font-size:18px; cursor:pointer; }
-.oyin { display:block; width:100%; padding:20px; margin:12px 0; }
-#joylar { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
-#joylar button { padding:14px 0; min-height:48px; }
-#joylar button.band { background:#8b5cf6; font-size:12px; }
-#joylar button.meniki { background:#22c55e; font-size:12px; color:#0b1910; font-weight:bold; }
-.izoh { opacity:0.8; font-size:14px; margin-top:10px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estella — O‘yinlar</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #14122b;
+      color: #ffffff;
+      font-family: sans-serif;
+      text-align: center;
+    }
+    h2 { margin-top: 0; }
+    button {
+      border: 0;
+      border-radius: 14px;
+      color: #ffffff;
+      background: #2d2a55;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .oyin {
+      display: block;
+      width: 100%;
+      padding: 18px;
+      margin: 12px 0;
+    }
+    .orqa {
+      background: #3a3668;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    #holat {
+      margin: 10px 0 8px;
+      font-size: 15px;
+      color: #d8d4ff;
+    }
+    #xabar {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: #ffb86c;
+      min-height: 18px;
+    }
+    #joylar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    #joylar button {
+      padding: 12px 4px;
+      font-size: 12px;
+      line-height: 1.3;
+      min-height: 54px;
+      word-break: break-word;
+    }
+    #joylar button.band { background: #6b5cf6; }
+    #joylar button.meniki { background: #1f9d55; }
+  </style>
 </head>
 <body>
-<div id="menu">
-  <h2>⋆˚✧ 𝓔𝓼𝓽𝓮𝓵𝓵𝓪 ✧˚⋆</h2>
-  <p>O'yinni tanlang</p>
-  <button class="oyin" onclick="ochish()">🕵️ Mafiya</button>
-  <button class="oyin" onclick="tezOrada()">🃏 Uno</button>
-  <button class="oyin" onclick="tezOrada()">🧠 Zakovat</button>
-  <button class="oyin" onclick="tezOrada()">🐊 Krokodil</button>
-  <p id="xabar"></p>
-</div>
+  <div id="menu">
+    <h2>✨ Estella ✨</h2>
+    <p>O‘yinni tanlang</p>
+    <button class="oyin" id="btnMafiya">🎭 Mafiya</button>
+    <button class="oyin" id="btnUno">🃏 Uno</button>
+    <button class="oyin" id="btnZakovat">🧠 Zakovat</button>
+    <button class="oyin" id="btnKrokodil">🐊 Krokodil</button>
+  </div>
 
-<div id="mafia" hidden>
-  <h2>🕵️ Mafiya xonasi</h2>
-  <p id="holat">O'tirganlar: 0/30 (kamida 6)</p>
-  <div id="joylar"></div>
-  <p class="izoh">Yashil — sizning joyingiz (yana bossangiz turasiz). Binafsha — band.</p>
-  <button class="oyin" onclick="qaytish()">⬅️ Orqaga</button>
-</div>
+  <div id="mafiya" style="display:none;">
+    <button class="orqa" id="btnOrqa">← Menyuga qaytish</button>
+    <h2>🎭 Mafiya lobbisi</h2>
+    <div id="holat">O‘tirganlar: 0/30 (kamida 6)</div>
+    <div id="xabar">Ulanmoqda...</div>
+    <div id="joylar"></div>
+  </div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  <script>
+    const menuEl = document.getElementById("menu");
+    const mafiyaEl = document.getElementById("mafiya");
+    const holatEl = document.getElementById("holat");
+    const xabarEl = document.getElementById("xabar");
+    const joylarEl = document.getElementById("joylar");
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyC_Xj9HEBab_iBERTa23MAQ3cxKZ5m-X5Q",
-    authDomain: "oyinlar-74d55.firebaseapp.com",
-    databaseURL: "https://oyinlar-74d55-default-rtdb.firebaseio.com",
-    projectId: "oyinlar-74d55",
-    storageBucket: "oyinlar-74d55.firebasestorage.app",
-    messagingSenderId: "687931973675",
-    appId: "1:687931973675:web:f88fec28197e78ae3b0a6e",
-    measurementId: "G-9ER5Y1FSP2"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-  const joylarRef = ref(db, "mafia/joylar");
-
-  const tg = window.Telegram?.WebApp;
-  if (tg) {
-    tg.ready();
-    tg.expand();
-  }
-
-  const tgUser = tg?.initDataUnsafe?.user;
-  const userId = String(tgUser?.id  localStorage.getItem("estella_uid")  ("mehmon_" + Math.random().toString(36).slice(2, 8)));
-  if (!tgUser?.id) localStorage.setItem("estella_uid", userId);
-  const ism = tgUser?.first_name || "Siz";
-
-  const menu = document.getElementById("menu");
-  const mafia = document.getElementById("mafia");
-  const joylarDiv = document.getElementById("joylar");
-  const holatEl = document.getElementById("holat");
-  const xabarEl = document.getElementById("xabar");
-
-  let hozirgiJoylar = {};
-  const tugmalar = [];
-
-  for (let i = 1; i <= 30; i++) {
-    const btn = document.createElement("button");
-    btn.textContent = i;
-    btn.onclick = () => joyniBosish(i);
-    joylarDiv.appendChild(btn);
-    tugmalar.push(btn);
-  }
-
-  async function joyniBosish(raqam) {
-    const key = "joy_" + raqam;
-    const band = hozirgiJoylar[key];
-
-    // Agar o'z joyini yana bossa — o'rnidan turadi
-    if (band && band.uid === userId) {
-      await remove(ref(db, mafia/joylar/${key}));
-      return;
-    }
-
-    // Boshqa birovning joyi bo'lsa — ruxsat bermaymiz
-    if (band && band.uid !== userId) {
-      alert(Bu joyni ${band.ism} egallagan.);
-      return;
-    }
-
-    // Avvalgi joyi bo'lsa, bo'shatamiz
-    for (let i = 1; i <= 30; i++) {
-      const k = "joy_" + i;
-      if (hozirgiJoylar[k]?.uid === userId) {
-        await remove(ref(db, mafia/joylar/${k}));
-      }
-    }
-
-    // Yangi joyga o'tiramiz
-    await set(ref(db, mafia/joylar/${key}), {
-      uid: userId,
-      ism: ism,
-      vaqt: Date.now()
+    document.getElementById("btnMafiya").addEventListener("click", () => {
+      menuEl.style.display = "none";
+      mafiyaEl.style.display = "block";
     });
-  }
+    document.getElementById("btnOrqa").addEventListener("click", () => {
+      mafiyaEl.style.display = "none";
+      menuEl.style.display = "block";
+    });
+    ["btnUno", "btnZakovat", "btnKrokodil"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", () => {
+        alert("⏳ Tez orada qo'shiladi!");
+      });
+    });
 
-  onValue(joylarRef, (snapshot) => {
-    hozirgiJoylar = snapshot.val() || {};
-    let soni = 0;
-    for (let i = 1; i <= 30; i++) {
-      const key = "joy_" + i;
-      const malumot = hozirgiJoylar[key];
-      const btn = tugmalar[i - 1];
-      btn.className = "";
-
-      if (malumot) {
-        soni++;
-        btn.textContent = malumot.ism;
-        btn.className = malumot.uid === userId ? "meniki" : "band";
-      } else {
-        btn.textContent = i;
-      }
+    const JAMI_JOY = 30;
+    const tugmalar = [];
+    for (let i = 1; i <= JAMI_JOY; i++) {
+      const btn = document.createElement("button");
+      btn.textContent = String(i);
+      btn.dataset.joy = String(i);
+      joylarEl.appendChild(btn);
+      tugmalar.push(btn);
     }
 
-    holatEl.textContent = O'tirganlar: ${soni}/30 (kamida 6);
-  });
+    window.joyniBosishHandler = () => {
+      xabarEl.textContent = "⏳ Firebase yuklanmoqda, biroz kuting...";
+    };
 
-  window.ochish = () => { menu.hidden = true; mafia.hidden = false; };
-  window.qaytish = () => { mafia.hidden = true; menu.hidden = false; };
-  window.tezOrada = () => { xabarEl.textContent = "⏳ Tez orada qo'shiladi!"; };
-</script>
+    tugmalar.forEach((btn) => {
+      btn.addEventListener("click", () => window.joyniBosishHandler(btn.dataset.joy));
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_Xj9HEbAb_iBERTa23MAQ3cxKZ5m-X5Q",
+      authDomain: "oyinlar-74d55.firebaseapp.com",
+      databaseURL: "https://oyinlar-74d55-default-rtdb.firebaseio.com",
+      projectId: "oyinlar-74d55",
+      storageBucket: "oyinlar-74d55.firebasestorage.app",
+      messagingSenderId: "687931973675",
+      appId: "1:687931973675:web:f88fec28197e78ae3b0a6e",
+      measurementId: "G-9ER5Y1FSP2"
+    };
+    const holatEl = document.getElementById("holat");
+    const xabarEl = document.getElementById("xabar");
+    const joylarEl = document.getElementById("joylar");
+    const tugmalar = Array.from(joylarEl.querySelectorAll("button"));
+
+    const tg = window.Telegram?.WebApp;
+    tg?.ready();
+    tg?.expand();
+
+    const tgUser = tg?.initDataUnsafe?.user;
+    let mehmonId = sessionStorage.getItem("estella_guest_id");
+    if (!mehmonId) {
+      mehmonId = "mehmon_" + Math.random().toString(36).slice(2, 8);
+      sessionStorage.setItem("estella_guest_id", mehmonId);
+    }
+
+    const menId = String(tgUser?.id || mehmonId);
+    const menIsm = (tgUser?.first_name  tgUser?.username  "Mehmon").slice(0, 14);
+
+    let oxirgiJoylar = {};
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const joylarRef = ref(db, "mafia/joylar");
+
+      function yangila() {
+        let bandSoni = 0;
+        for (let i = 1; i <= 30; i++) {
+          const key = String(i);
+          const egasi = oxirgiJoylar[key];
+          const btn = tugmalar[i - 1];
+          btn.className = "";
+
+          if (egasi) {
+            bandSoni++;
+            btn.textContent = ${i}. ${egasi.ism};
+            btn.className = egasi.uid === menId ? "meniki" : "band";
+          } else {
+            btn.textContent = String(i);
+          }
+        }
+        holatEl.textContent = O‘tirganlar: ${bandSoni}/30 (kamida 6);
+      }
+
+      window.joyniBosishHandler = async (key) => {
+        try {
+          const egasi = oxirgiJoylar[key];
+          if (egasi && egasi.uid !== menId) {
+            xabarEl.textContent = Bu joyni ${egasi.ism} egallagan.;
+            return;
+          }
+          if (egasi && egasi.uid === menId) {
+            await remove(ref(db, mafia/joylar/${key}));
+            xabarEl.textContent = "";
+            return;
+          }
+          for (const [k, v] of Object.entries(oxirgiJoylar)) {
+            if (v && v.uid === menId) {
+              await remove(ref(db, mafia/joylar/${k}));
+            }
+          }
+          await set(ref(db, mafia/joylar/${key}), {
+            uid: menId,
+            ism: menIsm
+          });
+          xabarEl.textContent = "";
+        } catch (err) {
+          xabarEl.textContent = "Xato (yozish): " + (err?.message || err);
+        }
+      };
+
+      onValue(
+        joylarRef,
+        (snapshot) => {
+          oxirgiJoylar = snapshot.val() || {};
+          xabarEl.textContent = "";
+          yangila();
+        },
+        (err) => {
+          xabarEl.textContent = "Xato (o‘qish): " + (err?.message || err);
+        }
+      );
+    } catch (err) {
+      xabarEl.textContent = "Firebase xatosi: " + (err?.message || err);
+    }
+  </script>
 </body>
 </html>
