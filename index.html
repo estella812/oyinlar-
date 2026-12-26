@@ -8,6 +8,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js"></script>
 <style>
 html { min-height:100%; }
 body { margin:0 auto; max-width:420px; min-height:100vh; box-sizing:border-box; padding:16px; color:#eef1ff; font-family:'Comfortaa', sans-serif; font-size:14px; text-align:center; background:radial-gradient(ellipse at 20% 15%, #3a2a7a99, transparent 45%), radial-gradient(ellipse at 85% 45%, #1f4f9a88, transparent 50%), radial-gradient(ellipse at 40% 90%, #5a2f8f66, transparent 45%), linear-gradient(160deg, #050818, #0d1440 55%, #070a22); background-color:#060a1f; background-attachment:fixed; }
@@ -86,6 +87,11 @@ body.kun .bulut, body.kun .tepalik { display:block; }
 @keyframes miltil { from { opacity:.2; } to { opacity:1; } }
 @keyframes porla { 50% { box-shadow:0 0 28px #7c8cff; } }
 @keyframes chiq { from { transform:scale(.4); opacity:0; } }
+.odam.gapiryapti .doira { border:3px solid #52ff9d; box-shadow:0 0 22px #52ff9d; }
+#ovozPanel { display:flex; gap:8px; margin:10px 0; }
+#ovozPanel button { padding:13px; }
+#mikTugma { flex:1; }
+#mikTugma.yoniq { background:#14a866; color:white; }
 [hidden] { display:none !important; }
 </style>
 </head>
@@ -118,12 +124,15 @@ body.kun .bulut, body.kun .tepalik { display:block; }
 <div id="mafia" hidden>
 <h2>🕵️ Mafiya xonasi</h2>
 <p id="holat">Ulanmoqda...</p>
+<div id="ovozPanel"><button id="mikTugma" onclick="mikBosildi()">🎧 Ovozga ulanish</button><button id="musiqaTugma" onclick="musiqaBosildi()">🎵</button></div>
+<p id="ovozXato" class="izoh" hidden></p>
 <div id="vaqt" hidden></div>
 <div id="maydon" hidden></div>
 <div id="joylar"></div>
 <button class="oyin" id="boshlash" onclick="boshlash()" hidden>▶️ O'yinni boshlash</button>
 <div id="stiker" hidden></div>
 <p id="rol" hidden></p>
+<button class="oyin" id="botTugma" onclick="botQoshish()" hidden>🤖 Sinov: botlar bilan to'ldirish</button>
 <button class="oyin" id="tugatish" onclick="tugatish()" hidden>⏹ O'yinni tugatish</button>
 <button class="oyin" onclick="qaytish()">⬅️ Orqaga</button>
 </div>
@@ -180,13 +189,25 @@ async function otirish(i) {
     joyRef(i).remove();
     return;
   }
-  if (band[i]) return;
+  if (band[i]) {
+    if (band[i].id.startsWith("bot")) joyRef(i).remove();
+    return;
+  }
   const natija = await joyRef(i).transaction(bor => bor ? undefined : { id: men, ism: ism, rasm: rasm });
   if (!(natija.committed && !oyin)) return;
   joyRef(i).onDisconnect().remove();
   if (eski) {
     joyRef(eski).onDisconnect().cancel();
     joyRef(eski).remove();
+  }
+}
+
+function botQoshish() {
+  let soni = Object.values(band).filter(Boolean).length;
+  for (let i = 1; i <= 30 && soni < MIN; i++) {
+    if (band[i]) continue;
+    soni++;
+    joyRef(i).set({ id: "bot" + i, ism: "Bot " + i, rasm: "" });
   }
 }
 
@@ -455,6 +476,143 @@ function boshEkran() { el("menu").hidden = true; el("mafia").hidden = true; el("
 function xonagaKirish() { el("bosh").hidden = true; ochish(); }
 function qoidalar() { el("qoida").hidden = !el("qoida").hidden; }
 
+const TOKEN_SERVER = "oyinlar-b076e3";
+let ovozXona = null;
+let ulanyapti = false;
+let mikYoniq = false;
+let ovozKaliti = "";
+let navbat = Promise.resolve();
+let gapirayotganlar = [];
+
+function gapiraOladi() {
+  if (!oyin) return true;
+  if (oyin.bosqich === "tugadi") return true;
+  const p = oyin.odam[men];
+  if (!(p && p.tirik)) return false;
+  if (oyin.bosqich === "kun") return true;
+  return mafiyaRollari.includes(p.rol);
+}
+
+function ovozXatosi(matn) {
+  el("ovozXato").textContent = matn;
+  el("ovozXato").hidden = !matn;
+}
+
+function mikKorinishi() {
+  const b = el("mikTugma");
+  b.className = mikYoniq ? "yoniq" : "";
+  if (ulanyapti) b.textContent = "⏳ Ulanmoqda...";
+  else if (!ovozXona) b.textContent = "🎧 Ovozga ulanish";
+  else if (!gapiraOladi()) b.textContent = "🤫 Hozir gapira olmaysiz";
+  else if (mikYoniq) b.textContent = "🎙 Gapiryapsiz (o'chirish)";
+  else b.textContent = "🔇 Mikrofonni yoqish";
+}
+
+async function ovozgaUlan() {
+  if (typeof LivekitClient === "undefined") { ovozXatosi("⚠️ Ovoz xizmati yuklanmadi"); return; }
+  ulanyapti = true;
+  mikKorinishi();
+  try {
+    const manba = LivekitClient.TokenSource.developmentTokenServer(TOKEN_SERVER);
+    const kalit = await manba.fetch({ roomName: "mafiya-xona", participantIdentity: men, participantName: ism });
+    const xonaO = new LivekitClient.Room();
+    xonaO.on("trackSubscribed", trek => { if (trek.kind === "audio") document.body.appendChild(trek.attach()); });
+    xonaO.on("trackUnsubscribed", trek => trek.detach().forEach(e => e.remove()));
+    xonaO.on("activeSpeakersChanged", royxat => { gapirayotganlar = royxat.map(p => p.identity); gapirayotganlarniBelgila(); });
+    xonaO.on("disconnected", () => { ovozXona = null; mikYoniq = false; ovozKaliti = ""; mikKorinishi(); });
+    await xonaO.connect(kalit.serverUrl, kalit.participantToken);
+    await xonaO.startAudio();
+    ovozXona = xonaO;
+    ovozXatosi("");
+    ovozKaliti = "";
+    ovozYangila();
+  } catch (e) {
+    ovozXatosi("⚠️ Ovozga ulanib bo'lmadi: " + e.message);
+  }
+  ulanyapti = false;
+  mikKorinishi();
+}
+
+function ovozYangila() {
+  if (!ovozXona) { mikKorinishi(); return; }
+  const tun = !!oyin && oyin.bosqich === "tun";
+  const meniki = oyin ? oyin.odam[men] : null;
+  const sherik = tun && meniki && mafiyaRollari.includes(meniki.rol)
+    ? Object.keys(oyin.odam).filter(k => k !== men && oyin.odam[k].tirik && mafiyaRollari.includes(oyin.odam[k].rol))
+    : [];
+  const kalit = [oyin ? oyin.id : "lobbi", oyin ? oyin.bosqich : "", oyin ? oyin.kun : "", gapiraOladi(), sherik.join(",")].join("/");
+  if (kalit !== ovozKaliti) {
+    ovozKaliti = kalit;
+    const xonaO = ovozXona;
+    mikYoniq = false;
+    navbat = navbat.then(async () => {
+      await xonaO.localParticipant.setMicrophoneEnabled(false);
+      xonaO.localParticipant.setTrackSubscriptionPermissions(!tun, sherik.map(k => ({ participantIdentity: k, allowAll: true })));
+    }).catch(e => ovozXatosi("⚠️ " + e.message));
+  }
+  mikKorinishi();
+}
+
+function mikBosildi() {
+  if (ulanyapti) return;
+  if (!ovozXona) { ovozgaUlan(); return; }
+  if (!gapiraOladi()) return;
+  const xonaO = ovozXona;
+  const yoq = !mikYoniq;
+  const kalit = ovozKaliti;
+  navbat = navbat.then(async () => {
+    if (kalit !== ovozKaliti) return;
+    await xonaO.localParticipant.setMicrophoneEnabled(yoq);
+    if (kalit !== ovozKaliti) { await xonaO.localParticipant.setMicrophoneEnabled(false); return; }
+    mikYoniq = yoq;
+    ovozXatosi("");
+    mikKorinishi();
+  }).catch(e => ovozXatosi("⚠️ Mikrofon ochilmadi: " + e.message));
+}
+
+function gapirayotganlarniBelgila() {
+  el("maydon").querySelectorAll(".odam").forEach(b => b.classList.toggle("gapiryapti", gapirayotganlar.includes(b.dataset.id)));
+}
+
+function ovozdanChiq() { if (ovozXona) ovozXona.disconnect(); }
+
+let audio = null;
+let musiqaYoniq = false;
+let nota = 0;
+function chal(chastota, davom, kuch) {
+  const o = audio.createOscillator();
+  const g = audio.createGain();
+  const t = audio.currentTime;
+  o.type = "sine";
+  o.frequency.value = chastota;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(kuch, t + davom * .3);
+  g.gain.linearRampToValueAtTime(0, t + davom);
+  o.connect(g);
+  g.connect(audio.destination);
+  o.start(t);
+  o.stop(t + davom);
+}
+function musiqaQadami() {
+  if (!(musiqaYoniq && !mikYoniq && !el("mafia").hidden)) return;
+  nota++;
+  if (oyin && oyin.bosqich === "kun") {
+    const n = [523, 659, 784, 659, 587, 740, 880, 740];
+    chal(n[nota % n.length], 1.2, .035);
+  } else if (nota % 4 === 0) {
+    const a = [[220, 262, 330], [175, 220, 262], [196, 247, 294], [165, 196, 247]];
+    a[(nota / 4) % a.length].forEach(f => chal(f, 3.4, .03));
+    chal(a[(nota / 4) % a.length][2] * 4, 1.6, .012);
+  }
+}
+setInterval(musiqaQadami, 700);
+function musiqaBosildi() {
+  if (!audio) audio = new (window.AudioContext ? window.AudioContext : window.webkitAudioContext)();
+  audio.resume();
+  musiqaYoniq = !musiqaYoniq;
+  el("musiqaTugma").textContent = musiqaYoniq ? "🎵 ✔" : "🎵";
+}
+
 let tanlanganAmal = null;
 
 function odamTugma(p, izoh) {
@@ -514,6 +672,8 @@ function maydonniChizish() {
   tartib.forEach((k, i) => {
     const p = oyin.odam[k];
     const b = odamTugma(p, (p.tirik ? "" : "🕊 ") + (k === men ? "Siz" : p.ism));
+    b.dataset.id = k;
+    if (gapirayotganlar.includes(k)) b.className += " gapiryapti";
     const burchak = Math.PI / 2 + 2 * Math.PI * i / tartib.length;
     b.style.left = 50 + 38 * Math.cos(burchak) + "%";
     b.style.top = 50 + 40 * Math.sin(burchak) + "%";
@@ -553,6 +713,7 @@ function chizish() {
   el("rol").hidden = !oyin;
   el("tugatish").hidden = !oyin;
   el("boshlash").hidden = !(!oyin && soni >= MIN && meningJoyim());
+  el("botTugma").hidden = !(!oyin && soni < MIN && meningJoyim());
   if (oyin) {
     el("rol").textContent = rolMatni();
     const nom = { tun: "🌙 " + oyin.kun + "-tun", kun: "☀️ " + oyin.kun + "-kun. Muhokama va ovoz berish", tugadi: "🏁 O'yin tugadi" };
@@ -567,6 +728,7 @@ function chizish() {
   maydonniChizish();
   natijaniChizish();
   kartaKorsat();
+  ovozYangila();
   vaqtTekshir();
 }
 
@@ -579,7 +741,7 @@ xona.on("value", s => {
 }, () => { el("holat").textContent = "⚠️ Bazaga ulanib bo'lmadi"; });
 
 function ochish() { el("menu").hidden = true; el("mafia").hidden = false; chizish(); }
-function qaytish() { el("mafia").hidden = true; el("menu").hidden = false; document.body.className = ""; }
+function qaytish() { ovozdanChiq(); el("mafia").hidden = true; el("menu").hidden = false; document.body.className = ""; }
 function tezOrada() { el("xabar").textContent = "⏳ Tez orada qo'shiladi!"; }
 </script>
 </body>
