@@ -140,7 +140,7 @@ function chizish() {
   el("joylar").hidden = !!oyin;
   el("rol").hidden = !oyin;
   el("tugatish").hidden = !oyin;
-  el("boshlash").hidden = !!oyin  soni < MIN  !meningJoyim();
+  el("boshlash").hidden = !!oyin || soni < MIN || !meningJoyim();
   if (oyin) {
     el("rol").textContent = rolMatni();
     el("holat").textContent = "🎲 O'yin boshlandi";
