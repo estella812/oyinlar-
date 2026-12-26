@@ -4,58 +4,117 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O'yinlar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Unbounded:wght@700;900&display=swap">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
-body { margin:0; padding:20px; background:#14122b; color:white; font-family:sans-serif; text-align:center; }
-button { border:0; border-radius:16px; color:white; background:#2d2a55; font-size:18px; cursor:pointer; }
-.oyin { display:block; width:100%; padding:20px; margin:12px 0; }
-#joylar { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
-#joylar button { padding:14px 0; overflow:hidden; white-space:nowrap; }
-#joylar button.band { background:#4c4890; font-size:12px; }
-#joylar button.men { background:#8b5cf6; font-size:12px; }
-#mafia { min-height:90vh; }
-body.tun { background:linear-gradient(#070a1f,#1b1650 60%,#2a1b4d); }
-body.kun { background:linear-gradient(#3d7bc4,#8fb8e0 55%,#4a4f7a); }
-body.tugadi { background:linear-gradient(#1c0f08,#3a2414); }
-#vaqt { display:inline-block; width:56px; height:56px; line-height:56px; border-radius:50%; border:3px solid #ffd36b; font-size:22px; font-weight:bold; background:#0006; }
-#vaqt.kam { border-color:#ff5a5a; color:#ff8080; }
-#maydon { position:relative; width:100%; max-width:420px; margin:10px auto; aspect-ratio:1/1.15; }
+html { min-height:100%; }
+body { margin:0 auto; max-width:420px; min-height:100vh; box-sizing:border-box; padding:16px; color:#eef1ff; font-family:'Comfortaa', sans-serif; font-size:14px; text-align:center; background:radial-gradient(ellipse at 20% 15%, #3a2a7a99, transparent 45%), radial-gradient(ellipse at 85% 45%, #1f4f9a88, transparent 50%), radial-gradient(ellipse at 40% 90%, #5a2f8f66, transparent 45%), linear-gradient(160deg, #050818, #0d1440 55%, #070a22); background-color:#060a1f; background-attachment:fixed; }
+body.kun { color:#14284b; background:#a9c4e2 linear-gradient(180deg, #6f97c9 0%, #a9c4e2 38%, #dde7f3 70%, #f1f4f9 100%) fixed; }
+body.kun::before { content:""; position:fixed; top:-90px; right:-90px; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle, #fffdf6 0%, #fff6dc99 30%, transparent 68%); pointer-events:none; z-index:-1; }
+body.kun h2 { color:white; text-shadow:0 2px 14px #1d346166; }
+body.kun button { color:#14284b; background:#ffffff66; border:1px solid #ffffffb0; backdrop-filter:blur(10px); }
+body.kun .oyin { color:white; background:#1b2f57; border-color:#1b2f57; box-shadow:0 8px 20px #1b2f5740; }
+body.kun #mafia > .oyin:last-child { color:#14284b; background:#ffffff80; border-color:#fff; box-shadow:none; }
+body.kun #vaqt { border-color:white; background:#ffffff66; backdrop-filter:blur(8px); }
+body.kun .doira { border:2px solid white; background:linear-gradient(145deg, #3d5a8a, #1b2f57); box-shadow:0 8px 18px #1b2f5744; }
+body.kun .odam { background:none; border:0; backdrop-filter:none; }
+body.kun .odam .nom { background:#ffffffb8; }
+body.kun .odam.tanlandi .doira { border:3px solid #17b897; box-shadow:0 0 18px #17b897; }
+body.kun .odam.sherik .doira { border-color:#ff4d5e; }
+body.kun .odam.mumkin .doira { border-style:solid; }
+body.kun #rol { background:#ffffff80; border-color:#fff; backdrop-filter:blur(10px); }
+body.tugadi { background:#0d1440 radial-gradient(circle at 50% 15%, #2f4aa8, #0a0f30 65%) fixed; }
+h2 { font-family:'Unbounded', sans-serif; font-size:17px; font-weight:700; color:#dfe6ff; text-shadow:0 0 12px #7c8cff; margin:10px 0; }
+h2 + p, #holat { font-size:13px; }
+button { border:0; border-radius:14px; color:white; background:#ffffff18; font-family:'Comfortaa', sans-serif; font-weight:700; font-size:14px; cursor:pointer; transition:transform .15s; }
+button:active { transform:scale(.96); }
+.oyin { display:block; width:100%; padding:13px; margin:9px 0; background:linear-gradient(135deg, #3b5bdb, #6d3fd1); border:1px solid #9fb2ff77; box-shadow:0 0 14px #5a6cff55; }
+#mafia > .oyin:last-child, #qoidaTugma { background:#ffffff12; border:1px solid #ffffff2a; box-shadow:none; }
+#joylar { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; }
+#joylar button { padding:11px 0; overflow:hidden; white-space:nowrap; border:1px solid #8fa4ff44; }
+#joylar button.band { background:#33407f; font-size:11px; }
+#joylar button.men { background:linear-gradient(135deg, #3b5bdb, #6d3fd1); font-size:11px; }
+#vaqt { display:inline-block; width:42px; height:42px; line-height:42px; border-radius:50%; border:2px solid #9fb2ff; font-size:16px; font-weight:bold; background:#ffffff14; }
+#vaqt.kam { border-color:#ff4d5e; color:#ff4d5e; }
+#maydon { position:relative; width:100%; margin:6px auto; aspect-ratio:1/1.08; }
 #maydon.tor { aspect-ratio:auto; display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
-.odam { position:absolute; transform:translate(-50%,-50%); width:76px; background:none; font-size:12px; padding:0; }
+.odam, .odam:active, body.kun .odam { position:absolute; transform:translate(-50%,-50%); width:70px; background:none; box-shadow:none; font-size:11px; padding:0; }
 .tor .odam { position:static; transform:none; width:auto; }
-.doira { display:flex; align-items:center; justify-content:center; width:60px; height:60px; margin:0 auto 3px; border-radius:50%; overflow:hidden; border:3px solid #ffe2a0; background:#6d4fc2; font-size:24px; box-shadow:0 0 12px #ffd36b88; }
-.tor .doira { width:48px; height:48px; }
+.doira { display:flex; align-items:center; justify-content:center; width:50px; height:50px; margin:0 auto 3px; border-radius:50%; overflow:hidden; border:2px solid #cfd8ff; background:linear-gradient(135deg, #5b7cfa, #7a4fd6); color:white; font-size:19px; box-shadow:0 0 12px #8fa4ff88; }
+.tor .doira { width:42px; height:42px; }
 .doira img { width:100%; height:100%; object-fit:cover; }
-.odam .nom { display:block; background:#0008; border-radius:10px; padding:2px 4px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.odam.olik { opacity:.4; } .odam.olik .doira { filter:grayscale(1); border-color:#777; box-shadow:none; }
-.odam.sherik .doira { border-color:#ff4d4d; }
+.odam .nom { display:block; background:#00000066; border-radius:9px; padding:2px 4px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.odam.olik { opacity:.4; } .odam.olik .doira { filter:grayscale(1); box-shadow:none; }
+.odam.sherik .doira { border-color:#ff4d5e; }
 .odam.mumkin .doira { border-style:dashed; }
-.odam.tanlandi .doira { border:4px solid #4dff9a; box-shadow:0 0 18px #4dff9a; }
-#markaz { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:44%; font-weight:bold; text-shadow:0 1px 4px #000; }
+.odam.tanlandi .doira { border:3px solid #4de3c1; box-shadow:0 0 18px #4de3c1; }
+#markaz { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:44%; font-size:13px; font-weight:bold; }
 .tor #markaz { position:static; transform:none; width:auto; grid-column:1/-1; }
-#markaz button { display:block; width:100%; padding:8px; margin-top:6px; font-size:13px; }
-#rol { white-space:pre-line; font-size:16px; line-height:1.4; background:#000a; border:1px solid #4dff9a66; border-radius:18px; padding:14px; }
-#natijaOyna { position:fixed; inset:0; background:#000c; overflow:auto; padding:20px; z-index:5; }
-#natijaOyna .ichi { background:#1d1a33; border:1px solid #ffd36b66; border-radius:22px; padding:18px; }
-#natijaOyna h2 { color:#ffd36b; }
+#markaz button { display:block; width:100%; padding:7px; margin-top:6px; font-size:12px; }
+#stiker { display:none; font-size:36px; line-height:1.2; animation:suz 3s ease-in-out infinite; }
+#rol { white-space:pre-line; font-size:13px; line-height:1.5; background:#ffffff12; border:1px solid #9fb2ff44; border-radius:16px; padding:12px; margin-top:6px; }
+#natijaOyna { position:fixed; inset:0; background:#030616e6; color:#eef1ff; overflow:auto; padding:18px; z-index:5; }
+#natijaOyna .ichi { max-width:400px; margin:0 auto; background:#111a44; border:1px solid #9fb2ff55; border-radius:22px; padding:16px; }
+body.kun #natijaOyna button.odam { color:#eef1ff; }
 #natijalar { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
 #natijalar .odam { position:static; transform:none; color:white; width:92px; }
 #natijalar .nom { white-space:pre-line; }
+.sahna { position:relative; margin:-16px -16px 0; height:290px; overflow:hidden; }
+.sahna svg { width:100%; height:100%; display:block; }
+.sarlavha { position:absolute; left:0; right:0; top:108px; font-family:'Unbounded', sans-serif; text-shadow:0 0 18px #7c8cff; }
+.sarlavha b { display:block; font-size:30px; font-weight:900; letter-spacing:6px; }
+.sarlavha span { display:block; font-size:11px; letter-spacing:8px; color:#c9d4ff; margin-top:4px; }
+.izoh { line-height:1.7; color:#c9d4ff; font-size:13px; }
+.katta { font-family:'Unbounded', sans-serif; letter-spacing:4px; font-size:16px; animation:porla 1.8s ease-in-out infinite; }
+#qoida { text-align:left; line-height:1.7; font-size:13px; background:#ffffff10; border-radius:16px; padding:12px; }
+#karta { position:fixed; inset:0; z-index:4; background:#030616e6; color:#eef1ff; display:flex; align-items:center; justify-content:center; padding:18px; }
+#karta .ichi { width:100%; max-width:290px; padding:0 14px 8px; box-sizing:border-box; border-radius:26px; border:1px solid var(--rang); box-shadow:0 0 36px var(--rang); background:linear-gradient(170deg, #1a2358, #080c26); animation:chiq .6s ease-out; }
+body.kun #karta button { color:white; background:linear-gradient(135deg, #3b5bdb, #6d3fd1); }
+#kartaRasm { display:flex; align-items:center; justify-content:center; width:130px; height:130px; margin:22px auto 0; border-radius:50%; font-size:72px; border:2px solid var(--rang); background:radial-gradient(circle, #ffffff2e, #ffffff08); box-shadow:0 0 34px var(--rang), inset 0 0 24px var(--rang); animation:suz 3s ease-in-out infinite; }
+#kartaNom { font-family:'Unbounded', sans-serif; font-size:20px; letter-spacing:3px; color:var(--rang); text-shadow:0 0 14px var(--rang); margin:6px 0; }
+#kartaMatn { line-height:1.6; font-size:13px; white-space:pre-line; }
+#manzara { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.yulduz { position:absolute; border-radius:50%; background:white; box-shadow:0 0 6px #bcd0ff; animation:miltil 3s ease-in-out infinite alternate; }
+.bulut { display:none; position:absolute; width:320px; height:70px; border-radius:50%; background:white; opacity:.55; filter:blur(28px); animation:uch 90s linear infinite; }
+.tepalik { display:none; position:absolute; left:0; bottom:0; width:100%; height:190px; }
+body.kun .yulduz { display:none; }
+body.kun .bulut, body.kun .tepalik { display:block; }
+@keyframes uch { from { left:-340px; } to { left:110%; } }
+@keyframes suz { 50% { transform:translateY(-6px); } }
+@keyframes miltil { from { opacity:.2; } to { opacity:1; } }
+@keyframes porla { 50% { box-shadow:0 0 28px #7c8cff; } }
+@keyframes chiq { from { transform:scale(.4); opacity:0; } }
 [hidden] { display:none !important; }
 </style>
 </head>
 <body>
+<div id="manzara"><svg class="tepalik" viewBox="0 0 400 190" preserveAspectRatio="none"><path d="M0 120L60 70 105 105 180 30 255 100 310 65 400 125V190H0z" fill="#7f9cc4" opacity=".35"/><path d="M0 150L80 100 150 145 235 90 320 150 400 115V190H0z" fill="#4f6d99" opacity=".35"/><path d="M0 170Q100 135 200 165T400 155V190H0z" fill="#2c4672" opacity=".45"/></svg></div>
 <div id="menu">
 <h2>⋆˚✧ 𝓔𝓼𝓽𝓮𝓵𝓵𝓪 ✧˚⋆</h2>
 <p>O'yinni tanlang</p>
-<button class="oyin" onclick="ochish()">🕵️ Mafiya</button>
+<button class="oyin" onclick="boshEkran()">🕵️ Mafiya</button>
 <button class="oyin" onclick="tezOrada()">🃏 Uno</button>
 <button class="oyin" onclick="tezOrada()">🧠 Zakovat</button>
 <button class="oyin" onclick="tezOrada()">🐊 Krokodil</button>
 <p id="xabar"></p>
 </div>
+<div id="bosh" hidden>
+<div class="sahna"><div id="sahnaRasm"></div><div class="sarlavha"><b>MAFIYA</b><span>ESTELLA</span></div></div>
+<p class="izoh">Tun tushdi. Mafiya ovga chiqdi.<br>Kunduzi shahar aybdorni topadi.</p>
+<button class="oyin katta" onclick="xonagaKirish()">O'YNASH</button>
+<button class="oyin" id="qoidaTugma" onclick="qoidalar()">📜 Qoidalar</button>
+<div id="qoida" hidden>👥 6 dan 30 kishigacha o'ynaydi.<br>🌙 Tunda mafiya qurbon tanlaydi, doktor davolaydi, komissar tekshiradi.<br>☀️ Kunduzi muhokama qilib, ovoz bilan bir kishi chiqariladi.<br>🏆 Mafiya tugasa, shahar yutadi. Mafiya soni qolganlarga tenglashsa, mafiya yutadi.</div>
+<button class="oyin" onclick="menyu()">⬅️ Orqaga</button>
+</div>
+<div id="karta" hidden style="--rang:#ff3b3b"><div class="ichi">
+<div id="kartaRasm"></div>
+<p>SIZNING ROLINGIZ</p>
+<div id="kartaNom"></div>
+<p id="kartaMatn"></p>
+<button class="oyin" onclick="kartaYop()">Tushunarli</button>
+</div></div>
 <div id="mafia" hidden>
 <h2>🕵️ Mafiya xonasi</h2>
 <p id="holat">Ulanmoqda...</p>
@@ -63,6 +122,7 @@ body.tugadi { background:linear-gradient(#1c0f08,#3a2414); }
 <div id="maydon" hidden></div>
 <div id="joylar"></div>
 <button class="oyin" id="boshlash" onclick="boshlash()" hidden>▶️ O'yinni boshlash</button>
+<div id="stiker" hidden></div>
 <p id="rol" hidden></p>
 <button class="oyin" id="tugatish" onclick="tugatish()" hidden>⏹ O'yinni tugatish</button>
 <button class="oyin" onclick="qaytish()">⬅️ Orqaga</button>
@@ -75,30 +135,31 @@ body.tugadi { background:linear-gradient(#1c0f08,#3a2414); }
 </div></div>
 <script>
 const MIN = 2;
-const TUN_SONIYA = 30;
+const yoki = (a, b) => a ? a : b;
+const TUN_SONIYA = 40;
 const KUN_SONIYA = 90;
 const tg = window.Telegram.WebApp;
 tg.ready();
 tg.expand();
 const user = tg.initDataUnsafe?.user;
-const men = String(user?.id || Math.floor(Math.random() * 1000000000));
-const ism = user?.first_name || "Mehmon";
-const rasm = user?.photo_url || "";
+const men = String(yoki(user?.id, Math.floor(Math.random() * 1000000000)));
+const ism = yoki(user?.first_name, "Mehmon");
+const rasm = yoki(user?.photo_url, "");
 
 firebase.initializeApp({ databaseURL: "https://oyinlar-74d55-default-rtdb.firebaseio.com" });
 const xona = firebase.database().ref("xona");
 const joyRef = i => xona.child("joylar/" + i);
 let farq = 0;
-firebase.database().ref(".info/serverTimeOffset").on("value", s => farq = s.val() || 0);
+firebase.database().ref(".info/serverTimeOffset").on("value", s => farq = yoki(s.val(), 0));
 const hozir = () => Date.now() + farq;
 
 const el = id => document.getElementById(id);
 let band = {};
 let oyin = null;
 
-const belgi = { "Mafiya":"🔪", "Don":"🎩", "Advokat":"⚖️", "Komissar":"👮", "Doktor":"💊", "Manyak":"🗡", "Ma'shuqa":"💃", "Kamikadze":"🎭", "Tinch aholi":"👥" };
+const belgi = { "Mafiya":"🕵️", "Don":"🤵", "Advokat":"👩‍⚖️", "Komissar":"👮", "Doktor":"👩‍⚕️", "Manyak":"🥷", "Ma'shuqa":"💃", "Kamikadze":"🧑‍🚀", "Tinch aholi":"🧑" };
 const mafiyaRollari = ["Mafiya", "Don", "Advokat"];
-const amalNomi = { oldir:"🔪 Kimni o'ldiramiz?", izla:"🎩 Komissarni izlang", himoya:"⚖️ Kimni himoya qilasiz?", tekshir:"👮 Kimni tekshirasiz?", davola:"💊 Kimni davolaysiz?", sanchi:"🗡 Kimni o'ldirasiz?", band:"💃 Kimni band qilasiz?", ovoz:"🗳 Kimni chiqaramiz?" };
+const amalNomi = { oldir:"🎯 Kimni o'ldiramiz?", izla:"🎩 Komissarni izlang", himoya:"⚖️ Kimni himoya qilasiz?", tekshir:"👮 Kimni tekshirasiz?", davola:"💊 Kimni davolaysiz?", sanchi:"🎯 Kimni o'ldirasiz?", band:"💃 Kimni band qilasiz?", ovoz:"🗳 Kimni chiqaramiz?" };
 
 for (let i = 1; i <= 30; i++) {
   const joy = document.createElement("button");
@@ -121,7 +182,7 @@ async function otirish(i) {
   }
   if (band[i]) return;
   const natija = await joyRef(i).transaction(bor => bor ? undefined : { id: men, ism: ism, rasm: rasm });
-  if (!natija.committed || oyin) return;
+  if (!(natija.committed && !oyin)) return;
   joyRef(i).onDisconnect().remove();
   if (eski) {
     joyRef(eski).onDisconnect().cancel();
@@ -155,8 +216,8 @@ function boshlash() {
   if (odamlar.length < MIN) return;
   const rollar = rollarRoyxati(odamlar.length);
   const odam = {};
-  odamlar.forEach((o, i) => odam[o.id] = { ism: o.ism, rol: rollar[i], tirik: true, rasm: o.rasm || "" });
-  const yangi = { odam: odam, bosqich: "tun", kun: 1, muddat: hozir() + TUN_SONIYA * 1000 };
+  odamlar.forEach((o, i) => odam[o.id] = { ism: o.ism, rol: rollar[i], tirik: true, rasm: yoki(o.rasm, "") });
+  const yangi = { id: String(hozir()), odam: odam, bosqich: "tun", kun: 1, muddat: hozir() + TUN_SONIYA * 1000 };
   xona.child("oyin").transaction(bor => bor && bor.odam ? undefined : yangi);
 }
 
@@ -164,7 +225,7 @@ const tiriklar = o => Object.keys(o.odam).filter(k => o.odam[k].tirik);
 
 function amallar(o, id) {
   const p = o.odam[id];
-  if (!p || !p.tirik) return [];
+  if (!(p && p.tirik)) return [];
   if (o.bosqich === "kun") return ["ovoz"];
   if (o.bosqich !== "tun") return [];
   const qotilBor = tiriklar(o).some(k => ["Mafiya", "Don"].includes(o.odam[k].rol));
@@ -181,7 +242,7 @@ function amallar(o, id) {
 function nishonlar(o, id, amal) {
   const mafiyaEmas = k => !mafiyaRollari.includes(o.odam[k].rol);
   return tiriklar(o).filter(k => {
-    if (amal === "oldir" || amal === "izla") return mafiyaEmas(k);
+    if (["oldir", "izla"].includes(amal)) return mafiyaEmas(k);
     if (amal === "himoya") return !mafiyaEmas(k);
     if (amal === "davola") return true;
     return k !== id;
@@ -190,7 +251,7 @@ function nishonlar(o, id, amal) {
 
 function engKop(ovozlar) {
   const soni = {};
-  ovozlar.forEach(v => soni[v] = (soni[v] || 0) + 1);
+  ovozlar.forEach(v => soni[v] = yoki(soni[v], 0) + 1);
   const max = Math.max(0, ...Object.values(soni));
   return Object.keys(soni).filter(k => soni[k] === max);
 }
@@ -206,7 +267,7 @@ function golibniTop(o) {
 }
 
 function hisobla(o) {
-  const tanlov = o.tanlov || {};
+  const tanlov = yoki(o.tanlov, {});
   const t = tiriklar(o);
   const ol = (id, amal) => tanlov[id + "_" + amal];
   if (o.bosqich === "tun") {
@@ -237,7 +298,7 @@ function hisobla(o) {
     if (bandQilingan && o.odam[bandQilingan]) natija[bandQilingan] = "💃 Bu tun sizni band qilishdi";
     olganlar.forEach(k => o.odam[k].tirik = false);
     o.natija = natija;
-    o.xabar = olganlar.size ? "☠️ Tunda o'ldirildi: " + [...olganlar].map(k => o.odam[k].ism).join(", ") : "😌 Tunda hech kim o'lmadi";
+    o.xabar = olganlar.size ? "🕊 Tunda halok bo'ldi: " + [...olganlar].map(k => o.odam[k].ism).join(", ") : "😌 Tunda hech kim o'lmadi";
     o.bosqich = "kun";
   } else if (o.bosqich === "kun") {
     const ovozlar = t.map(k => ol(k, "ovoz")).filter(Boolean);
@@ -272,15 +333,15 @@ function hisobla(o) {
 }
 
 function hammaTanladi(o) {
-  return tiriklar(o).every(k => amallar(o, k).every(a => (o.tanlov || {})[k + "_" + a]));
+  return tiriklar(o).every(k => amallar(o, k).every(a => yoki(o.tanlov, {})[k + "_" + a]));
 }
 
 function tanla(amal, nishon) {
   const bosqich = oyin.bosqich, kun = oyin.kun;
   xona.child("oyin").transaction(o => {
     if (!o) return o;
-    if (o.bosqich !== bosqich || o.kun !== kun || !amallar(o, men).includes(amal)) return;
-    o.tanlov = o.tanlov || {};
+    if (!(o.bosqich === bosqich && o.kun === kun && amallar(o, men).includes(amal))) return;
+    o.tanlov = yoki(o.tanlov, {});
     o.tanlov[men + "_" + amal] = nishon;
     return hammaTanladi(o) ? hisobla(o) : o;
   });
@@ -288,8 +349,8 @@ function tanla(amal, nishon) {
 
 function vaqtTekshir() {
   const quti = el("vaqt");
-  if (!oyin || oyin.bosqich === "tugadi") { quti.hidden = true; return; }
-  const qoldi = Math.max(0, Math.ceil((oyin.muddat - hozir()) / 1000)) || 0;
+  if (!(oyin && oyin.bosqich !== "tugadi")) { quti.hidden = true; return; }
+  const qoldi = yoki(Math.max(0, Math.ceil((oyin.muddat - hozir()) / 1000)), 0);
   quti.hidden = false;
   quti.textContent = qoldi;
   quti.className = qoldi <= 5 ? "kam" : "";
@@ -297,7 +358,7 @@ function vaqtTekshir() {
   const bosqich = oyin.bosqich, kun = oyin.kun;
   xona.child("oyin").transaction(o => {
     if (!o) return o;
-    if (o.bosqich !== bosqich || o.kun !== kun || o.muddat > hozir() + 500) return;
+    if (!(o.bosqich === bosqich && o.kun === kun && !(o.muddat > hozir() + 500))) return;
     return hisobla(o);
   });
 }
@@ -313,21 +374,86 @@ function rolMatni() {
   if (oyin.xabar) matn += oyin.xabar + "\n\n";
   if (!meniki) return matn + "⏳ O'yin ketmoqda. Tugashini kuting.";
   matn += "Sizning rolingiz: " + belgi[meniki.rol] + " " + meniki.rol;
-  if (!meniki.tirik) return matn + "\n\n💀 Siz o'yindan chiqdingiz. Endi kuzatasiz.";
+  if (!meniki.tirik) return matn + "\n\n🕊 Siz o'yindan chiqdingiz. Endi kuzatasiz.";
   if (mafiyaRollari.includes(meniki.rol)) {
     const sherik = Object.keys(oyin.odam)
       .filter(k => k !== men && mafiyaRollari.includes(oyin.odam[k].rol))
       .map(k => {
         const p = oyin.odam[k];
-        const n = (oyin.tanlov || {})[k + "_oldir"];
-        return p.ism + " (" + p.rol + ")" + (!p.tirik ? " 💀" : n ? " → " + oyin.odam[n].ism : "");
+        const n = yoki(oyin.tanlov, {})[k + "_oldir"];
+        return p.ism + " (" + p.rol + ")" + (!p.tirik ? " 🕊" : n ? " → " + oyin.odam[n].ism : "");
       });
     matn += "\nSheriklaringiz: " + sherik.join(", ");
   }
-  const natija = (oyin.natija || {})[men];
+  const natija = yoki(oyin.natija, {})[men];
   if (natija) matn += "\n\n" + natija;
   return matn;
 }
+
+const rolUslubi = {
+  "Mafiya": ["#ff4d5e", "Tunda sheriklaringiz bilan qurbon tanlang. Kunduzi sirni oshkor qilmang."],
+  "Don": ["#ff6b8a", "Mafiya boshlig'isiz. Tunda qurbon tanlang va komissarni izlang."],
+  "Advokat": ["#b98bff", "Tunda mafiyadan birini komissardan yashiring."],
+  "Komissar": ["#55b4ff", "Tunda bir odamni tekshiring va shaharni qutqaring."],
+  "Doktor": ["#4de3c1", "Tunda bir odamni davolab, o'limdan saqlang."],
+  "Manyak": ["#d96bff", "Siz yolg'izsiz. Oxirigacha tirik qoling."],
+  "Ma'shuqa": ["#ff8fc8", "Tunda bir odamni band qiling: u hech narsa qila olmaydi."],
+  "Kamikadze": ["#ffd86b", "Sizni chiqarishsa, bir raqibni o'zingiz bilan olib ketasiz."],
+  "Tinch aholi": ["#9fd0ff", "Kunduzi diqqat bilan tinglang va mafiyani toping."]
+};
+function manzaraChiz() {
+  const quti = el("manzara");
+  for (let i = 0; i < 90; i++) {
+    const y = document.createElement("span");
+    y.className = "yulduz";
+    const r = Math.random() < .1 ? 3 : Math.random() * 1.5 + .5;
+    y.style.cssText = "left:" + Math.random() * 100 + "%;top:" + Math.random() * 100 + "%;width:" + r + "px;height:" + r + "px;animation-delay:" + Math.random() * 3 + "s";
+    quti.appendChild(y);
+  }
+  [[8, 0], [22, -18], [46, -33], [70, -9]].forEach(b => {
+    const d = document.createElement("span");
+    d.className = "bulut";
+    d.style.cssText = "top:" + b[0] + "%;animation-delay:" + b[1] + "s";
+    quti.appendChild(d);
+  });
+}
+function sahna() {
+  return '<svg viewBox="0 0 400 290" preserveAspectRatio="xMidYMid slice">'
+    + '<circle cx="320" cy="58" r="46" fill="#aebcff" opacity=".12"/><circle cx="320" cy="58" r="26" fill="#eef1ff"/><circle cx="332" cy="50" r="23" fill="#121a4a"/>'
+    + '<path d="M0 250L70 185 125 232 205 160 290 236 345 196 400 238V290H0z" fill="#18225c" opacity=".8"/>'
+    + '<path d="M0 272Q100 222 200 262T400 250V290H0z" fill="#0a1034"/></svg>';
+}
+manzaraChiz();
+el("sahnaRasm").innerHTML = sahna();
+
+let korsatilgan = null;
+let kartaVaqti = null;
+function kartaYop() { el("karta").hidden = true; }
+function kartaKorsat() {
+  if (!oyin) { korsatilgan = null; kartaYop(); return; }
+  const meniki = oyin.odam[men];
+  if (!meniki) return;
+  if (el("mafia").hidden) return;
+  if (korsatilgan === oyin.id) return;
+  korsatilgan = oyin.id;
+  const u = rolUslubi[meniki.rol];
+  el("karta").style.cssText = "--rang:" + u[0];
+  el("kartaRasm").textContent = belgi[meniki.rol];
+  el("kartaNom").textContent = meniki.rol.toUpperCase();
+  let matn = u[1];
+  if (mafiyaRollari.includes(meniki.rol)) {
+    const sherik = Object.keys(oyin.odam).filter(k => k !== men && mafiyaRollari.includes(oyin.odam[k].rol)).map(k => oyin.odam[k].ism);
+    if (sherik.length) matn += "\n\nSheriklaringiz: " + sherik.join(", ");
+  }
+  el("kartaMatn").textContent = matn;
+  el("karta").hidden = false;
+  clearTimeout(kartaVaqti);
+  kartaVaqti = setTimeout(kartaYop, 8000);
+}
+
+function boshEkran() { el("menu").hidden = true; el("mafia").hidden = true; el("bosh").hidden = false; }
+function xonagaKirish() { el("bosh").hidden = true; ochish(); }
+function qoidalar() { el("qoida").hidden = !el("qoida").hidden; }
 
 let tanlanganAmal = null;
 
@@ -370,9 +496,9 @@ function maydonniChizish() {
   const tartib = idlar.slice(boshi).concat(idlar.slice(0, boshi));
   maydon.className = tartib.length > 10 ? "tor" : "";
   const meniki = oyin.odam[men];
-  const tanlov = oyin.tanlov || {};
+  const tanlov = yoki(oyin.tanlov, {});
   const royxat = amallar(oyin, men);
-  let amal = royxat.includes(tanlanganAmal) ? tanlanganAmal : royxat.find(a => !tanlov[men + "_" + a]) || royxat[0];
+  let amal = royxat.includes(tanlanganAmal) ? tanlanganAmal : yoki(royxat.find(a => !tanlov[men + "_" + a]), royxat[0]);
   const mumkin = amal ? nishonlar(oyin, men, amal) : [];
   const mafiyaman = meniki && mafiyaRollari.includes(meniki.rol);
 
@@ -387,7 +513,7 @@ function maydonniChizish() {
 
   tartib.forEach((k, i) => {
     const p = oyin.odam[k];
-    const b = odamTugma(p, (p.tirik ? "" : "💀 ") + (k === men ? "Siz" : p.ism));
+    const b = odamTugma(p, (p.tirik ? "" : "🕊 ") + (k === men ? "Siz" : p.ism));
     const burchak = Math.PI / 2 + 2 * Math.PI * i / tartib.length;
     b.style.left = 50 + 38 * Math.cos(burchak) + "%";
     b.style.top = 50 + 40 * Math.sin(burchak) + "%";
@@ -404,7 +530,7 @@ function maydonniChizish() {
 
 function natijaniChizish() {
   const tugadi = !!oyin && oyin.bosqich === "tugadi";
-  el("natijaOyna").hidden = !tugadi || el("mafia").hidden;
+  el("natijaOyna").hidden = !(tugadi && !el("mafia").hidden);
   if (!tugadi) return;
   el("golib").textContent = "🏆 " + oyin.golib + " g'alaba qozondi!";
   const quti = el("natijalar");
@@ -413,7 +539,7 @@ function natijaniChizish() {
 }
 
 function yana() { xona.remove(); }
-function menyu() { el("natijaOyna").hidden = true; qaytish(); }
+function menyu() { el("natijaOyna").hidden = true; el("bosh").hidden = true; qaytish(); }
 
 function chizish() {
   let soni = 0;
@@ -426,7 +552,7 @@ function chizish() {
   el("joylar").hidden = !!oyin;
   el("rol").hidden = !oyin;
   el("tugatish").hidden = !oyin;
-  el("boshlash").hidden = !!oyin || soni < MIN || !meningJoyim();
+  el("boshlash").hidden = !(!oyin && soni >= MIN && meningJoyim());
   if (oyin) {
     el("rol").textContent = rolMatni();
     const nom = { tun: "🌙 " + oyin.kun + "-tun", kun: "☀️ " + oyin.kun + "-kun. Muhokama va ovoz berish", tugadi: "🏁 O'yin tugadi" };
@@ -435,14 +561,18 @@ function chizish() {
     el("holat").textContent = "O'tirganlar: " + soni + "/30 (kamida " + MIN + ")";
   }
   document.body.className = oyin && !el("mafia").hidden ? oyin.bosqich : "";
+  const meniki = oyin ? oyin.odam[men] : null;
+  el("stiker").hidden = !meniki;
+  el("stiker").textContent = meniki ? (meniki.tirik ? belgi[meniki.rol] : "🕊") : "";
   maydonniChizish();
   natijaniChizish();
+  kartaKorsat();
   vaqtTekshir();
 }
 
 xona.on("value", s => {
-  const d = s.val() || {};
-  band = d.joylar || {};
+  const d = yoki(s.val(), {});
+  band = yoki(d.joylar, {});
   oyin = d.oyin && d.oyin.odam ? d.oyin : null;
   if (oyin) xona.child("joylar").onDisconnect().cancel();
   chizish();
