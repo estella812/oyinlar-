@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O'yinlar</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+body { margin:0; padding:20px; background:#14122b; color:white; font-family:sans-serif; text-align:center; }
+button { border:0; border-radius:16px; color:white; background:#2d2a55; font-size:18px; cursor:pointer; }
+.oyin { display:block; width:100%; padding:20px; margin:12px 0; }
+#joylar { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+#joylar button { padding:14px 0; overflow:hidden; white-space:nowrap; }
+#joylar button.band { background:#4c4890; font-size:12px; }
+#joylar button.men { background:#8b5cf6; font-size:12px; }
+#rol { white-space:pre-line; font-size:22px; line-height:1.6; background:#2d2a55; border-radius:16px; padding:24px; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div id="menu">
+<h2>⋆˚✧ 𝓔𝓼𝓽𝓮𝓵𝓵𝓪 ✧˚⋆</h2>
+<p>O'yinni tanlang</p>
+<button class="oyin" onclick="ochish()">🕵️ Mafiya</button>
+<button class="oyin" onclick="tezOrada()">🃏 Uno</button>
+<button class="oyin" onclick="tezOrada()">🧠 Zakovat</button>
+<button class="oyin" onclick="tezOrada()">🐊 Krokodil</button>
+<p id="xabar"></p>
+</div>
+<div id="mafia" hidden>
+<h2>🕵️ Mafiya xonasi</h2>
+<p id="holat">Ulanmoqda...</p>
+<div id="joylar"></div>
+<button class="oyin" id="boshlash" onclick="boshlash()" hidden>▶️ O'yinni boshlash</button>
+<p id="rol" hidden></p>
+<button class="oyin" id="tugatish" onclick="tugatish()" hidden>⏹ O'yinni tugatish</button>
+<button class="oyin" onclick="qaytish()">⬅️ Orqaga</button>
+</div>
+<script>
+const MIN = 2;
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+const user = tg.initDataUnsafe?.user;
+const men = String(user?.id || Math.floor(Math.random() * 1000000000));
+const ism = user?.first_name || "Mehmon";
+
+firebase.initializeApp({ databaseURL: "https://oyinlar-74d55-default-rtdb.firebaseio.com" });
+const xona = firebase.database().ref("xona");
+const joyRef = i => xona.child("joylar/" + i);
+
+const el = id => document.getElementById(id);
+let band = {};
+let oyin = null;
+
+for (let i = 1; i <= 30; i++) {
+  const joy = document.createElement("button");
+  joy.textContent = i;
+  joy.onclick = () => otirish(i);
+  el("joylar").appendChild(joy);
+}
+
+function meningJoyim() {
+  return Object.keys(band).find(k => band[k] && band[k].id === men);
+}
+
+async function otirish(i) {
+  if (oyin) return;
+  const eski = meningJoyim();
+  if (eski == i) {
+    joyRef(i).onDisconnect().cancel();
+    joyRef(i).remove();
+    return;
+  }
+  if (band[i]) return;
+  const natija = await joyRef(i).transaction(bor => bor ? undefined : { id: men, ism: ism });
+  if (!natija.committed || oyin) return;
+  joyRef(i).onDisconnect().remove();
+  if (eski) {
+    joyRef(eski).onDisconnect().cancel();
+    joyRef(eski).remove();
+  }
+}
+
+function rollarRoyxati(n) {
+  const mafiyaSoni = n >= 25 ? 7 : n >= 19 ? 6 : n >= 13 ? 4 : n >= 9 ? 3 : 2;
+  const r = [];
+  if (n >= 13) r.push("Don");
+  if (n >= 25) r.push("Advokat");
+  while (r.length < mafiyaSoni) r.push("Mafiya");
+  r.push("Komissar", "Doktor");
+  if (n >= 10) r.push("Manyak");
+  if (n >= 25) r.push("Ma'shuqa", "Kamikadze");
+  while (r.length < n) r.push("Tinch aholi");
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+
+function boshlash() {
+  const odamlar = Object.values(band).filter(Boolean);
+  if (odamlar.length < MIN) return;
+  const rollar = rollarRoyxati(odamlar.length);
+  const yangi = {};
+  odamlar.forEach((o, i) => yangi[o.id] = { ism: o.ism, rol: rollar[i] });
+  xona.child("oyin").transaction(bor => bor ? undefined : yangi);
+}
+
+function tugatish() {
+  if (confirm("O'yin hamma uchun tugatilsinmi?")) xona.remove();
+}
+  const belgi = { "Mafiya":"🔪", "Don":"🎩", "Advokat":"⚖️", "Komissar":"👮", "Doktor":"💊", "Manyak":"🗡", "Ma'shuqa":"💃", "Kamikadze":"🎭", "Tinch aholi":"👥" };
+const mafiyaRollari = ["Mafiya", "Don", "Advokat"];
+
+function rolMatni() {
+  const meniki = oyin[men];
+  if (!meniki) return "⏳ O'yin ketmoqda. Tugashini kuting.";
+  let matn = "Sizning rolingiz:\n" + belgi[meniki.rol] + " " + meniki.rol;
+  if (mafiyaRollari.includes(meniki.rol)) {
+    const sherik = Object.keys(oyin)
+      .filter(k => k !== men && mafiyaRollari.includes(oyin[k].rol))
+      .map(k => oyin[k].ism + " (" + oyin[k].rol + ")");
+    matn += "\n\nSheriklaringiz: " + sherik.join(", ");
+  }
+  return matn;
+}
+
+function chizish() {
+  let soni = 0;
+  el("joylar").querySelectorAll("button").forEach((b, n) => {
+    const odam = band[n + 1];
+    if (odam) soni++;
+    b.textContent = odam ? odam.ism : n + 1;
+    b.className = odam ? (odam.id === men ? "men" : "band") : "";
+  });
+  el("joylar").hidden = !!oyin;
+  el("rol").hidden = !oyin;
+  el("tugatish").hidden = !oyin;
+  el("boshlash").hidden = !!oyin || soni < MIN || !meningJoyim();
+  if (oyin) {
+    el("rol").textContent = rolMatni();
+    el("holat").textContent = "🎲 O'yin boshlandi";
+  } else {
+    el("holat").textContent = "O'tirganlar: " + soni + "/30 (kamida " + MIN + ")";
+  }
+}
+
+xona.on("value", s => {
+  const d = s.val() || {};
+  band = d.joylar || {};
+  oyin = d.oyin || null;
+  if (oyin) xona.child("joylar").onDisconnect().cancel();
+  chizish();
+}, () => { el("holat").textContent = "⚠️ Bazaga ulanib bo'lmadi"; });
+
+function ochish() { el("menu").hidden = true; el("mafia").hidden = false; }
+function qaytish() { el("mafia").hidden = true; el("menu").hidden = false; }
+function tezOrada() { el("xabar").textContent = "⏳ Tez orada qo'shiladi!"; }
+</script>
+</body>
+</html>
