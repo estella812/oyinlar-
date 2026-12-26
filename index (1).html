@@ -15,7 +15,9 @@ button { border:0; border-radius:16px; color:white; background:#2d2a55; font-siz
 #joylar button { padding:14px 0; overflow:hidden; white-space:nowrap; }
 #joylar button.band { background:#4c4890; font-size:12px; }
 #joylar button.men { background:#8b5cf6; font-size:12px; }
-#rol { white-space:pre-line; font-size:22px; line-height:1.6; background:#2d2a55; border-radius:16px; padding:24px; }
+#rol { white-space:pre-line; font-size:19px; line-height:1.5; background:#2d2a55; border-radius:16px; padding:18px; }
+.tanlov { display:block; width:100%; padding:12px; margin:6px 0; }
+.tanlov.tanlandi { background:#8b5cf6; }
 [hidden] { display:none !important; }
 </style>
 </head>
@@ -35,11 +37,13 @@ button { border:0; border-radius:16px; color:white; background:#2d2a55; font-siz
 <div id="joylar"></div>
 <button class="oyin" id="boshlash" onclick="boshlash()" hidden>▶️ O'yinni boshlash</button>
 <p id="rol" hidden></p>
+<div id="amallar"></div>
+<button class="oyin" id="otkazish" onclick="otkazish()" hidden>⏭ Kutmasdan davom etish</button>
 <button class="oyin" id="tugatish" onclick="tugatish()" hidden>⏹ O'yinni tugatish</button>
 <button class="oyin" onclick="qaytish()">⬅️ Orqaga</button>
 </div>
 <script>
-const MIN = 2;
+const MIN = 6;
 const tg = window.Telegram.WebApp;
 tg.ready();
 tg.expand();
@@ -54,6 +58,10 @@ const joyRef = i => xona.child("joylar/" + i);
 const el = id => document.getElementById(id);
 let band = {};
 let oyin = null;
+
+const belgi = { "Mafiya":"🔪", "Don":"🎩", "Advokat":"⚖️", "Komissar":"👮", "Doktor":"💊", "Manyak":"🗡", "Ma'shuqa":"💃", "Kamikadze":"🎭", "Tinch aholi":"👥" };
+const mafiyaRollari = ["Mafiya", "Don", "Advokat"];
+const amalNomi = { oldir:"🔪 Kimni o'ldiramiz?", izla:"🎩 Komissarni izlang", himoya:"⚖️ Kimni himoya qilasiz?", tekshir:"👮 Kimni tekshirasiz?", davola:"💊 Kimni davolaysiz?", sanchi:"🗡 Kimni o'ldirasiz?", band:"💃 Kimni band qilasiz?", ovoz:"🗳 Kimni chiqaramiz?" };
 
 for (let i = 1; i <= 30; i++) {
   const joy = document.createElement("button");
@@ -84,7 +92,14 @@ async function otirish(i) {
   }
 }
 
-function rollarRoyxati(n) {
+function aralash(r) {
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+  function rollarRoyxati(n) {
   const mafiyaSoni = n >= 25 ? 7 : n >= 19 ? 6 : n >= 13 ? 4 : n >= 9 ? 3 : 2;
   const r = [];
   if (n >= 13) r.push("Don");
@@ -94,45 +109,434 @@ function rollarRoyxati(n) {
   if (n >= 10) r.push("Manyak");
   if (n >= 25) r.push("Ma'shuqa", "Kamikadze");
   while (r.length < n) r.push("Tinch aholi");
-  for (let i = r.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [r[i], r[j]] = [r[j], r[i]];
-  }
-  return r;
+  return aralash(r);
 }
 
 function boshlash() {
   const odamlar = Object.values(band).filter(Boolean);
   if (odamlar.length < MIN) return;
   const rollar = rollarRoyxati(odamlar.length);
-  const yangi = {};
-  odamlar.forEach((o, i) => yangi[o.id] = { ism: o.ism, rol: rollar[i] });
-  xona.child("oyin").transaction(bor => bor ? undefined : yangi);
+  const odam = {};
+  odamlar.forEach((o, i) => odam[o.id] = { ism: o.ism, rol: rollar[i], tirik: true });
+  const yangi = { odam: odam, bosqich: "tun", kun: 1 };
+  xona.child("oyin").transaction(bor => bor && bor.odam ? undefined : yangi);
+}
+
+const tiriklar = o => Object.keys(o.odam).filter(k => o.odam[k].tirik);
+
+function amallar(o, id) {
+  const p = o.odam[id];
+  if (!p || !p.tirik) return [];
+  if (o.bosqich === "kun") return ["ovoz"];
+  if (o.bosqich !== "tun") return [];
+  const qotilBor = tiriklar(o).some(k => ["Mafiya", "Don"].includes(o.odam[k].rol));
+  if (p.rol === "Mafiya") return ["oldir"];
+  if (p.rol === "Don") return ["oldir", "izla"];
+  if (p.rol === "Advokat") return qotilBor ? ["himoya"] : ["oldir"];
+  if (p.rol === "Komissar") return ["tekshir"];
+  if (p.rol === "Doktor") return ["davola"];
+  if (p.rol === "Manyak") return ["sanchi"];
+  if (p.rol === "Ma'shuqa") return ["band"];
+  return [];
+}
+
+function nishonlar(o, id, amal) {
+  const mafiyaEmas = k => !mafiyaRollari.includes(o.odam[k].rol);
+  return tiriklar(o).filter(k => {
+    if (amal === "oldir" || amal === "izla") return mafiyaEmas(k);
+    if (amal === "himoya") return !mafiyaEmas(k);
+    if (amal === "davola") return true;
+    return k !== id;
+  });
+}
+
+function engKop(ovozlar) {
+  const soni = {};
+  ovozlar.forEach(v => soni[v] = (soni[v] || 0) + 1);
+  const max = Math.max(0, ...Object.values(soni));
+  return Object.keys(soni).filter(k => soni[k] === max);
+}
+
+function golibniTop(o) {
+  const t = tiriklar(o);
+  const mafiya = t.filter(k => mafiyaRollari.includes(o.odam[k].rol)).length;
+  const manyak = t.some(k => o.odam[k].rol === "Manyak");
+  if (mafiya === 0 && !manyak) return "Tinch aholi";
+  if (manyak && t.length <= 2) return "Manyak";
+  if (!manyak && mafiya >= t.length - mafiya) return "Mafiya";
+  return null;
+}
+
+function hisobla(o) {
+  const tanlov = o.tanlov || {};
+  const t = tiriklar(o);
+  const ol = (id, amal) => tanlov[id + "_" + amal];
+  if (o.bosqich === "tun") {
+    const mashuqa = t.find(k => o.odam[k].rol === "Ma'shuqa");
+    const bandQilingan = mashuqa ? ol(mashuqa, "band") : null;
+    const qildi = amal => t.filter(k => k !== bandQilingan && ol(k, amal));
+    const olganlar = new Set();
+    const ovozlar = qildi("oldir").map(k => ol(k, "oldir"));
+    let top = engKop(ovozlar);
+    if (top.length) {
+      const don = qildi("oldir").find(k => o.odam[k].rol === "Don");
+      const donNishon = don ? ol(don, "oldir") : null;
+      olganlar.add(top.includes(donNishon) ? donNishon : aralash(top)[0]);
+    }
+    qildi("sanchi").forEach(k => olganlar.add(ol(k, "sanchi")));
+    qildi("davola").forEach(k => olganlar.delete(ol(k, "davola")));
+    const himoyada = qildi("himoya").map(k => ol(k, "himoya"));
+    const natija = {};
+    qildi("tekshir").forEach(k => {
+      const n = ol(k, "tekshir");
+      const mafiyami = mafiyaRollari.includes(o.odam[n].rol) && !himoyada.includes(n);
+      natija[k] = "👮 " + o.odam[n].ism + (mafiyami ? " — MAFIYA!" : " — mafiya emas");
+    });
+    qildi("izla").forEach(k => {
+      const n = ol(k, "izla");
+      natija[k] = "🎩 " + o.odam[n].ism + (o.odam[n].rol === "Komissar" ? " — KOMISSAR!" : " — komissar emas");
+    });
+    if (bandQilingan && o.odam[bandQilingan]) natija[bandQilingan] = "💃 Bu tun sizni band qilishdi";
+    olganlar.forEach(k => o.odam[k].tirik = false);
+    o.natija = natija;
+    o.xabar = olganlar.size ? "☠️ Tunda o'ldirildi: " + [...olganlar].map(k => o.odam[k].ism).join(", ") : "😌 Tunda hech kim o'lmadi";
+    o.bosqich = "kun";
+  } else if (o.bosqich === "kun") {
+    const ovozlar = t.map(k => ol(k, "ovoz")).filter(Boolean);
+    const top = engKop(ovozlar);
+    if (top.length === 1 && top[0] !== "yoq") {
+      const n = top[0];
+      o.odam[n].tirik = false;
+      o.xabar = "⚖️ Ovoz bilan chiqarildi: " + o.odam[n].ism;
+      if (o.odam[n].rol === "Kamikadze") {
+        const qarshi = t.filter(k => k !== n && ol(k, "ovoz") === n);
+        if (qarshi.length) {
+          const k = aralash(qarshi)[0];
+          o.odam[k].tirik = false;
+          o.xabar += "\n🎭 Kamikadze o'zi bilan " + o.odam[k].ism + " ni olib ketdi";
+        }
+      }
+    } else {
+      o.xabar = "🤝 Bugun hech kim chiqarilmadi";
+    }
+    o.natija = null;
+    o.bosqich = "tun";
+    o.kun++;
+  }
+  o.tanlov = null;
+  const golib = golibniTop(o);
+  if (golib) {
+    o.golib = golib;
+    o.bosqich = "tugadi";
+  }
+  return o;
+}
+
+function hammaTanladi(o) {
+  return tiriklar(o).every(k => amallar(o, k).every(a => (o.tanlov || {})[k + "_" + a]));
+}
+
+function tanla(amal, nishon) {
+  const bosqich = oyin.bosqich, kun = oyin.kun;
+  xona.child("oyin").transaction(o => {
+    if (!o) return o;
+    if (o.bosqich !== bosqich  o.kun !== kun  !amallar(o, men).includes(amal)) return;
+    o.tanlov = o.tanlov || {};
+    o.tanlov[men + "_" + amal] = nishon;
+    return hammaTanladi(o) ? hisobla(o) : o;
+  });
+}
+
+function otkazish() {
+  const bosqich = oyin.bosqich, kun = oyin.kun;
+  if (!confirm("Tanlamaganlar kutilmasinmi?")) return;
+  xona.child("oyin").transaction(o => {
+    if (!o) return o;
+    if (o.bosqich !== bosqich || o.kun !== kun) return;
+    return hisobla(o);
+  });
 }
 
 function tugatish() {
   if (confirm("O'yin hamma uchun tugatilsinmi?")) xona.remove();
 }
-  const belgi = { "Mafiya":"🔪", "Don":"🎩", "Advokat":"⚖️", "Komissar":"👮", "Doktor":"💊", "Manyak":"🗡", "Ma'shuqa":"💃", "Kamikadze":"🎭", "Tinch aholi":"👥" };
-const mafiyaRollari = ["Mafiya", "Don", "Advokat"];
 
 function rolMatni() {
-  const meniki = oyin[men];
-  if (!meniki) return "⏳ O'yin ketmoqda. Tugashini kuting.";
-  let matn = "Sizning rolingiz:\n" + belgi[meniki.rol] + " " + meniki.rol;
-  if (mafiyaRollari.includes(meniki.rol)) {
-    const sherik = Object.keys(oyin)
-      .filter(k => k !== men && mafiyaRollari.includes(oyin[k].rol))
-      .map(k => oyin[k].ism + " (" + oyin[k].rol + ")");
-    matn += "\n\nSheriklaringiz: " + sherik.join(", ");
+  const meniki = oyin.odam[men];
+  let matn = "";
+  if (oyin.xabar) matn += oyin.xabar + "\n\n";
+  if (oyin.bosqich === "tugadi") {
+    matn += "🏆 G'olib: " + oyin.golib + "\n";
+    Object.values(oyin.odam).forEach(p => matn += "\n" + belgi[p.rol] + " " + p.ism + " — " + p.rol);
+    return matn;
   }
+  if (!meniki) return matn + "⏳ O'yin ketmoqda. Tugashini kuting.";
+  matn += "Sizning rolingiz: " + belgi[meniki.rol] + " " + meniki.rol;
+  if (!meniki.tirik) return matn + "\n\n💀 Siz o'yindan chiqdingiz. Endi kuzatasiz.";
+  if (mafiyaRollari.includes(meniki.rol)) {
+    const sherik = Object.keys(oyin.odam)
+      .filter(k => k !== men && mafiyaRollari.includes(oyin.odam[k].rol))
+      .map(k => {
+        const p = oyin.odam[k];
+        const n = (oyin.tanlov || {})[k + "_oldir"];
+        return p.ism + " (" + p.rol + ")" + (!p.tirik ? " 💀" : n ? " → " + oyin.odam[n].ism : "");
+      });
+    matn += "\nSheriklaringiz: " + sherik.join(", ");
+  }
+  const natija = (oyin.natija || {})[men];
+  if (natija) matn += "\n\n" + natija;
   return matn;
+}
+
+function tugmalarniChizish() {
+  const quti = el("amallar");
+  quti.textContent = "";
+  if (!oyin) return;
+  amallar(oyin, men).forEach(amal => {
+    const sarlavha = document.createElement("h3");
+    sarlavha.textContent = amalNomi[amal];
+    quti.appendChild(sarlavha);
+    const royxat = nishonlar(oyin, men, amal);
+    if (amal === "ovoz") royxat.push("yoq");
+    royxat.forEach(k => {
+      const b = document.createElement("button");
+      b.textContent = k === "yoq" ? "🤝 Hech kimni" : oyin.odam[k].ism;
+      b.className = "tanlov" + ((oyin.tanlov || {})[men + "_" + amal] === k ? " tanlandi" : "");
+      b.onclick = () => tanla(amal, k);
+      quti.appendChild(b);
+    });
+  });
 }
 
 function chizish() {
   let soni = 0;
-  el("joylar").querySelectorAll("button").forEach((b, n) => {
-    const odam = band[n + 1];
+  el("joylar").querySelectorAll("button").forEach((b, n) => {olganlar.forEach(k => o.odam[k].tirik = false);
+    o.natija = natija;
+    o.xabar = olganlar.size ? "☠️ Tunda o'ldirildi: " + [...olganlar].map(k => o.odam[k].ism).join(", ") : "😌 Tunda hech kim o'lmadi";
+    o.bosqich = "kun";
+  } else if (o.bosqich === "kun") {
+    const ovozlar = t.map(k => ol(k, "ovoz")).filter(Boolean);
+    const top = engKop(ovozlar);
+    if (top.length === 1 && top[0] !== "yoq") {
+      const n = top[0];
+      o.odam[n].tirik = false;
+      o.xabar = "⚖️ Ovoz bilan chiqarildi: " + o.odam[n].ism;
+      if (o.odam[n].rol === "Kamikadze") {
+        const qarshi = t.filter(k => k !== n && ol(k, "ovoz") === n);
+        if (qarshi.length) {
+          const k = aralash(qarshi)[0];
+          o.odam[k].tirik = false;
+          o.xabar += "\n🎭 Kamikadze o'zi bilan " + o.odam[k].ism + " ni olib ketdi";
+        }
+      }
+    } else {
+      o.xabar = "🤝 Bugun hech kim chiqarilmadi";
+    }
+    o.natija = null;
+    o.bosqich = "tun";
+    o.kun++;
+  }
+  o.tanlov = null;
+  const golib = golibniTop(o);
+  if (golib) {
+    o.golib = golib;
+    o.bosqich = "tugadi";
+  }
+  return o;
+}
+
+function hammaTanladi(o) {
+  return tiriklar(o).every(k => amallar(o, k).every(a => (o.tanlov || {})[k + "_" + a]));
+}
+
+function tanla(amal, nishon) {
+  const bosqich = oyin.bosqich, kun = oyin.kun;
+  xona.child("oyin").transaction(o => {
+    if (!o) return o;
+    if (o.bosqich !== bosqich  o.kun !== kun  !amallar(o, men).includes(amal)) return;
+    o.tanlov = o.tanlov || {};
+    o.tanlov[men + "_" + amal] = nishon;
+    return hammaTanladi(o) ? hisobla(o) : o;
+  });
+}
+
+function otkazish() {
+  const bosqich = oyin.bosqich, kun = oyin.kun;
+  if (!confirm("Tanlamaganlar kutilmasinmi?")) return;
+  xona.child("oyin").transaction(o => {
+    if (!o) return o;
+    if (o.bosqich !== bosqich || o.kun !== kun) return;
+    return hisobla(o);
+  });
+}
+
+function tugatish() {
+  if (confirm("O'yin hamma uchun tugatilsinmi?")) xona.remove();
+}
+
+function rolMatni() {
+  const meniki = oyin.odam[men];
+  let matn = "";
+  if (oyin.xabar) matn += oyin.xabar + "\n\n";
+  if (oyin.bosqich === "tugadi") {
+    matn += "🏆 G'olib: " + oyin.golib + "\n";
+    Object.values(oyin.odam).forEach(p => matn += "\n" + belgi[p.rol] + " " + p.ism + " — " + p.rol);
+    return matn;
+  }
+  if (!meniki) return matn + "⏳ O'yin ketmoqda. Tugashini kuting.";
+  matn += "Sizning rolingiz: " + belgi[meniki.rol] + " " + meniki.rol;
+  if (!meniki.tirik) return matn + "\n\n💀 Siz o'yindan chiqdingiz. Endi kuzatasiz.";
+  if (mafiyaRollari.includes(meniki.rol)) {
+    const sherik = Object.keys(oyin.odam)
+      .filter(k => k !== men && mafiyaRollari.includes(oyin.odam[k].rol))
+      .map(k => {
+        const p = oyin.odam[k];
+        const n = (oyin.tanlov || {})[k + "_oldir"];
+        return p.ism + " (" + p.rol + ")" + (!p.tirik ? " 💀" : n ? " → " + oyin.odam[n].ism : "");
+      });
+    matn += "\nSheriklaringiz: " + sherik.join(", ");
+  }
+  const natija = (oyin.natija || {})[men];
+  if (natija) matn += "\n\n" + natija;
+  return matn;
+}
+
+function tugmalarniChizish() {
+  const quti = el("amallar");
+  quti.textContent = "";
+  if (!oyin) return;
+  amallar(oyin, men).forEach(amal => {
+    const sarlavha = document.createElement("h3");
+    sarlavha.textContent = amalNomi[amal];
+    quti.appendChild(sarlavha);
+    const royxat = nishonlar(oyin, men, amal);
+    if (amal === "ovoz") royxat.push("yoq");
+    royxat.forEach(k => {
+      const b = document.createElement("button");
+      b.textContent = k === "yoq" ? "🤝 Hech kimni" : oyin.odam[k].ism;
+      b.className = "tanlov" + ((oyin.tanlov || {})[men + "_" + amal] === k ? " tanlandi" : "");
+      b.onclick = () => tanla(amal, k);
+      quti.appendChild(b);
+    });
+  });
+}
+
+function chizish() {
+  let soni = 0;
+  el("joylar").querySelectorAll("button").forEach((b, n) => {olganlar.forEach(k => o.odam[k].tirik = false);
+    o.natija = natija;
+    o.xabar = olganlar.size ? "☠️ Tunda o'ldirildi: " + [...olganlar].map(k => o.odam[k].ism).join(", ") : "😌 Tunda hech kim o'lmadi";
+    o.bosqich = "kun";
+  } else if (o.bosqich === "kun") {
+    const ovozlar = t.map(k => ol(k, "ovoz")).filter(Boolean);
+    const top = engKop(ovozlar);
+    if (top.length === 1 && top[0] !== "yoq") {
+      const n = top[0];
+      o.odam[n].tirik = false;
+      o.xabar = "⚖️ Ovoz bilan chiqarildi: " + o.odam[n].ism;
+      if (o.odam[n].rol === "Kamikadze") {
+        const qarshi = t.filter(k => k !== n && ol(k, "ovoz") === n);
+        if (qarshi.length) {
+          const k = aralash(qarshi)[0];
+          o.odam[k].tirik = false;
+          o.xabar += "\n🎭 Kamikadze o'zi bilan " + o.odam[k].ism + " ni olib ketdi";
+        }
+      }
+    } else {
+      o.xabar = "🤝 Bugun hech kim chiqarilmadi";
+    }
+    o.natija = null;
+    o.bosqich = "tun";
+    o.kun++;
+  }
+  o.tanlov = null;
+  const golib = golibniTop(o);
+  if (golib) {
+    o.golib = golib;
+    o.bosqich = "tugadi";
+  }
+  return o;
+}
+
+function hammaTanladi(o) {
+  return tiriklar(o).every(k => amallar(o, k).every(a => (o.tanlov || {})[k + "_" + a]));
+}
+
+function tanla(amal, nishon) {
+  const bosqich = oyin.bosqich, kun = oyin.kun;
+  xona.child("oyin").transaction(o => {
+    if (!o) return o;
+    if (o.bosqich !== bosqich  o.kun !== kun  !amallar(o, men).includes(amal)) return;
+    o.tanlov = o.tanlov || {};
+    o.tanlov[men + "_" + amal] = nishon;
+    return hammaTanladi(o) ? hisobla(o) : o;
+  });
+}
+
+function otkazish() {
+  const bosqich = oyin.bosqich, kun = oyin.kun;
+  if (!confirm("Tanlamaganlar kutilmasinmi?")) return;
+  xona.child("oyin").transaction(o => {
+    if (!o) return o;
+    if (o.bosqich !== bosqich || o.kun !== kun) return;
+    return hisobla(o);
+  });
+}
+
+function tugatish() {
+  if (confirm("O'yin hamma uchun tugatilsinmi?")) xona.remove();
+}
+
+function rolMatni() {
+  const meniki = oyin.odam[men];
+  let matn = "";
+  if (oyin.xabar) matn += oyin.xabar + "\n\n";
+  if (oyin.bosqich === "tugadi") {
+    matn += "🏆 G'olib: " + oyin.golib + "\n";
+    Object.values(oyin.odam).forEach(p => matn += "\n" + belgi[p.rol] + " " + p.ism + " — " + p.rol);
+    return matn;
+  }
+  if (!meniki) return matn + "⏳ O'yin ketmoqda. Tugashini kuting.";
+  matn += "Sizning rolingiz: " + belgi[meniki.rol] + " " + meniki.rol;
+  if (!meniki.tirik) return matn + "\n\n💀 Siz o'yindan chiqdingiz. Endi kuzatasiz.";
+  if (mafiyaRollari.includes(meniki.rol)) {
+    const sherik = Object.keys(oyin.odam)
+      .filter(k => k !== men && mafiyaRollari.includes(oyin.odam[k].rol))
+      .map(k => {
+        const p = oyin.odam[k];
+        const n = (oyin.tanlov || {})[k + "_oldir"];
+        return p.ism + " (" + p.rol + ")" + (!p.tirik ? " 💀" : n ? " → " + oyin.odam[n].ism : "");
+      });
+    matn += "\nSheriklaringiz: " + sherik.join(", ");
+  }
+  const natija = (oyin.natija || {})[men];
+  if (natija) matn += "\n\n" + natija;
+  return matn;
+}
+
+function tugmalarniChizish() {
+  const quti = el("amallar");
+  quti.textContent = "";
+  if (!oyin) return;
+  amallar(oyin, men).forEach(amal => {
+    const sarlavha = document.createElement("h3");
+    sarlavha.textContent = amalNomi[amal];
+    quti.appendChild(sarlavha);
+    const royxat = nishonlar(oyin, men, amal);
+    if (amal === "ovoz") royxat.push("yoq");
+    royxat.forEach(k => {
+      const b = document.createElement("button");
+      b.textContent = k === "yoq" ? "🤝 Hech kimni" : oyin.odam[k].ism;
+      b.className = "tanlov" + ((oyin.tanlov || {})[men + "_" + amal] === k ? " tanlandi" : "");
+      b.onclick = () => tanla(amal, k);
+      quti.appendChild(b);
+    });
+  });
+}
+
+function chizish() {
+  let soni = 0;
+  el("joylar").querySelectorAll("button").forEach((b, n) => {const odam = band[n + 1];
     if (odam) soni++;
     b.textContent = odam ? odam.ism : n + 1;
     b.className = odam ? (odam.id === men ? "men" : "band") : "";
@@ -140,19 +544,22 @@ function chizish() {
   el("joylar").hidden = !!oyin;
   el("rol").hidden = !oyin;
   el("tugatish").hidden = !oyin;
-  el("boshlash").hidden = !!oyin || soni < MIN || !meningJoyim();
+  el("boshlash").hidden = !!oyin  soni < MIN  !meningJoyim();
+  el("otkazish").hidden = !(oyin && oyin.bosqich !== "tugadi" && oyin.odam[men] && oyin.odam[men].tirik);
   if (oyin) {
     el("rol").textContent = rolMatni();
-    el("holat").textContent = "🎲 O'yin boshlandi";
+    const nom = { tun: "🌙 " + oyin.kun + "-tun", kun: "☀️ " + oyin.kun + "-kun. Muhokama va ovoz berish", tugadi: "🏁 O'yin tugadi" };
+    el("holat").textContent = nom[oyin.bosqich];
   } else {
     el("holat").textContent = "O'tirganlar: " + soni + "/30 (kamida " + MIN + ")";
   }
+  tugmalarniChizish();
 }
 
 xona.on("value", s => {
   const d = s.val() || {};
   band = d.joylar || {};
-  oyin = d.oyin || null;
+  oyin = d.oyin && d.oyin.odam ? d.oyin : null;
   if (oyin) xona.child("joylar").onDisconnect().cancel();
   chizish();
 }, () => { el("holat").textContent = "⚠️ Bazaga ulanib bo'lmadi"; });
