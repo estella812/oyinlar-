@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O'yinlar</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 body { margin:0; padding:20px; background:#14122b; color:white; font-family:sans-serif; text-align:center; }
 button { border:0; border-radius:16px; color:white; background:#2d2a55; font-size:18px; cursor:pointer; }
 .oyin { display:block; width:100%; padding:20px; margin:12px 0; }
 #joylar { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
-#joylar button { padding:14px 0; }
-#joylar button.band { background:#8b5cf6; font-size:12px; }
+#joylar button { padding:14px 0; overflow:hidden; white-space:nowrap; }
+#joylar button.band { background:#4c4890; font-size:12px; }
+#joylar button.men { background:#8b5cf6; font-size:12px; }
 </style>
 </head>
 <body>
@@ -26,7 +29,7 @@ button { border:0; border-radius:16px; color:white; background:#2d2a55; font-siz
 </div>
 <div id="mafia" hidden>
 <h2>🕵️ Mafiya xonasi</h2>
-<p id="holat">O'tirganlar: 0/30 (kamida 6)</p>
+<p id="holat">Ulanmoqda...</p>
 <div id="joylar"></div>
 <button class="oyin" onclick="qaytish()">⬅️ Orqaga</button>
 </div>
@@ -34,21 +37,59 @@ button { border:0; border-radius:16px; color:white; background:#2d2a55; font-siz
 const tg = window.Telegram.WebApp;
 tg.ready();
 tg.expand();
-const ism = tg.initDataUnsafe?.user?.first_name || "Siz";
+const user = tg.initDataUnsafe?.user;
+const men = String(user?.id || Math.floor(Math.random() * 1000000000));
+const ism = user?.first_name || "Mehmon";
+
+firebase.initializeApp({ databaseURL: "https://oyinlar-74d55-default-rtdb.firebaseio.com" });
+const xona = firebase.database().ref("xona/joylar");
+
 const menu = document.getElementById("menu");
 const mafia = document.getElementById("mafia");
 const joylar = document.getElementById("joylar");
+const holat = document.getElementById("holat");
+let band = {};
+
 for (let i = 1; i <= 30; i++) {
   const joy = document.createElement("button");
   joy.textContent = i;
-  joy.onclick = () => {
-    joylar.querySelectorAll("button").forEach((b, n) => { b.textContent = n + 1; b.className = ""; });
-    joy.textContent = ism;
-    joy.className = "band";
-    document.getElementById("holat").textContent = "O'tirganlar: 1/30 (kamida 6)";
-  };
+  joy.onclick = () => otirish(i);
   joylar.appendChild(joy);
 }
+
+function meningJoyim() {
+  return Object.keys(band).find(k => band[k] && band[k].id === men);
+}
+
+async function otirish(i) {
+  const eski = meningJoyim();
+  if (eski == i) {
+    xona.child(i).onDisconnect().cancel();
+    xona.child(i).remove();
+    return;
+  }
+  if (band[i]) return;
+  const natija = await xona.child(i).transaction(bor => bor ? undefined : { id: men, ism: ism });
+  if (!natija.committed) return;
+  xona.child(i).onDisconnect().remove();
+  if (eski) {
+    xona.child(eski).onDisconnect().cancel();
+    xona.child(eski).remove();
+  }
+}
+
+xona.on("value", s => {
+  band = s.val() || {};
+  let soni = 0;
+  joylar.querySelectorAll("button").forEach((b, n) => {
+    const odam = band[n + 1];
+    if (odam) soni++;
+    b.textContent = odam ? odam.ism : n + 1;
+    b.className = odam ? (odam.id === men ? "men" : "band") : "";
+  });
+  holat.textContent = "O'tirganlar: " + soni + "/30" + (soni < 6 ? " (kamida 6)" : " ✅ Boshlash mumkin");
+}, () => { holat.textContent = "⚠️ Bazaga ulanib bo'lmadi"; });
+
 function ochish() { menu.hidden = true; mafia.hidden = false; }
 function qaytish() { mafia.hidden = true; menu.hidden = false; }
 function tezOrada() { document.getElementById("xabar").textContent = "⏳ Tez orada qo'shiladi!"; }
