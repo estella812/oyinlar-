@@ -132,7 +132,6 @@ body.kun .bulut, body.kun .tepalik { display:block; }
 <button class="oyin" id="boshlash" onclick="boshlash()" hidden>▶️ O'yinni boshlash</button>
 <div id="stiker" hidden></div>
 <p id="rol" hidden></p>
-<button class="oyin" id="botTugma" onclick="botQoshish()" hidden>🤖 Sinov: botlar bilan to'ldirish</button>
 <button class="oyin" id="tugatish" onclick="tugatish()" hidden>⏹ O'yinni tugatish</button>
 <button class="oyin" onclick="qaytish()">⬅️ Orqaga</button>
 </div>
@@ -713,7 +712,6 @@ function chizish() {
   el("rol").hidden = !oyin;
   el("tugatish").hidden = !oyin;
   el("boshlash").hidden = !(!oyin && soni >= MIN && meningJoyim());
-  el("botTugma").hidden = !(!oyin && soni < MIN && meningJoyim());
   if (oyin) {
     el("rol").textContent = rolMatni();
     const nom = { tun: "🌙 " + oyin.kun + "-tun", kun: "☀️ " + oyin.kun + "-kun. Muhokama va ovoz berish", tugadi: "🏁 O'yin tugadi" };
