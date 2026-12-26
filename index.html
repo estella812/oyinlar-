@@ -318,7 +318,7 @@ function hisobla(o) {
     if (bandQilingan && o.odam[bandQilingan]) natija[bandQilingan] = "💃 Bu tun sizni band qilishdi";
     olganlar.forEach(k => o.odam[k].tirik = false);
     o.natija = natija;
-    o.xabar = olganlar.size ? "🕊 Tunda halok bo'ldi: " + [...olganlar].map(k => o.odam[k].ism).join(", ") : "😌 Tunda hech kim o'lmadi";
+    o.xabar = olganlar.size ? "🕊 Tunda halok bo'ldi: " + [...olganlar].map(k => o.odam[k].ism + " (roli: " + o.odam[k].rol + ")").join(", ") : "😌 Tunda hech kim o'lmadi";
     o.bosqich = "kun";
   } else if (o.bosqich === "kun") {
     const ovozlar = t.map(k => ol(k, "ovoz")).filter(Boolean);
@@ -326,13 +326,13 @@ function hisobla(o) {
     if (top.length === 1 && top[0] !== "yoq") {
       const n = top[0];
       o.odam[n].tirik = false;
-      o.xabar = "⚖️ Ovoz bilan chiqarildi: " + o.odam[n].ism;
+      o.xabar = "⚖️ Ovoz bilan chiqarildi: " + o.odam[n].ism + " (roli: " + o.odam[n].rol + ")";
       if (o.odam[n].rol === "Kamikadze") {
         const qarshi = t.filter(k => k !== n && ol(k, "ovoz") === n);
         if (qarshi.length) {
           const k = aralash(qarshi)[0];
           o.odam[k].tirik = false;
-          o.xabar += "\n🎭 Kamikadze o'zi bilan " + o.odam[k].ism + " ni olib ketdi";
+          o.xabar += "\n🎭 Kamikadze o'zi bilan " + o.odam[k].ism + " (roli: " + o.odam[k].rol + ") ni olib ketdi";
         }
       }
     } else {
@@ -612,6 +612,51 @@ function musiqaBosildi() {
   el("musiqaTugma").textContent = musiqaYoniq ? "🎵 ✔" : "🎵";
 }
 
+function audioTayyorla() {
+  if (!audio) audio = new (window.AudioContext ? window.AudioContext : window.webkitAudioContext)();
+  audio.resume();
+}
+document.addEventListener("click", audioTayyorla);
+
+function oqOvozi() {
+  if (!audio) return;
+  const t = audio.currentTime;
+  const uzun = Math.floor(audio.sampleRate * .6);
+  const buf = audio.createBuffer(1, uzun, audio.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < uzun; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / uzun, 4);
+  const shovqin = audio.createBufferSource();
+  shovqin.buffer = buf;
+  const filtr = audio.createBiquadFilter();
+  filtr.type = "lowpass";
+  filtr.frequency.setValueAtTime(6000, t);
+  filtr.frequency.exponentialRampToValueAtTime(300, t + .5);
+  const kuch = audio.createGain();
+  kuch.gain.value = .5;
+  shovqin.connect(filtr);
+  filtr.connect(kuch);
+  kuch.connect(audio.destination);
+  shovqin.start(t);
+  const zarb = audio.createOscillator();
+  const zarbKuch = audio.createGain();
+  zarb.frequency.setValueAtTime(160, t);
+  zarb.frequency.exponentialRampToValueAtTime(40, t + .25);
+  zarbKuch.gain.setValueAtTime(.6, t);
+  zarbKuch.gain.exponentialRampToValueAtTime(.001, t + .3);
+  zarb.connect(zarbKuch);
+  zarbKuch.connect(audio.destination);
+  zarb.start(t);
+  zarb.stop(t + .3);
+}
+
+let oldingiBosqich = null;
+function oqTekshir() {
+  const hozir = oyin ? oyin.bosqich : null;
+  const tunTugadi = oldingiBosqich === "tun" && hozir !== null && hozir !== "tun";
+  oldingiBosqich = hozir;
+  if (tunTugadi && !el("mafia").hidden && String(oyin.xabar).startsWith("🕊")) oqOvozi();
+}
+
 let tanlanganAmal = null;
 
 function odamTugma(p, izoh) {
@@ -726,6 +771,7 @@ function chizish() {
   maydonniChizish();
   natijaniChizish();
   kartaKorsat();
+  oqTekshir();
   ovozYangila();
   vaqtTekshir();
 }
