@@ -199,6 +199,8 @@ body.prizma #uSonlar button.tanlangan { background:linear-gradient(135deg, #6a3b
 #uKodi { font-family:'Unbounded', sans-serif; font-size:14px; }
 #uKodQator button { width:auto; padding:8px 12px; }
 #uTop { white-space:pre-line; line-height:1.9; font-size:13px; }
+#uQoida { margin:8px 0; padding:11px; border-radius:12px; background:#ffffff0d; border:1px solid #aab4ff33; }
+#uQoida summary { cursor:pointer; font-weight:700; }
 [hidden] { display:none !important; }
 </style>
 </head>
@@ -279,12 +281,12 @@ body.prizma #uSonlar button.tanlangan { background:linear-gradient(135deg, #6a3b
 <div id="uQol"></div>
 <button class="oyin" id="uKir" onclick="unoKir()"></button>
 <button class="oyin" id="uBoshlash" onclick="unoAmal(k => unoBoshla(k, hozir()))" hidden></button>
-<p id="uQoida" class="izoh">2-4 kishi, har kimga 7 ta karta. Stoldagi kartaga rangi yoki belgisi mos kartani tashlang. Mos karta bo'lmasa, bitta oling. ⊘ keyingi odam o'tkazadi, ⇄ yo'nalish teskari, +2 va +4 keyingi odamga karta, ✦ rang tanlash. +4 faqat qo'lingizda stoldagi rang bo'lmasa tashlanadi. 1 ta karta qolayotganda PRISMA tugmasini bosing, aks holda +2. Kartasini birinchi tugatgan yutadi.</p>
 <button class="oyin" id="uTugat" onclick="unoTugat()" hidden>O'yinni tugatish</button>
 </div>
 <div id="uLobbi" hidden>
 <div id="uBanner"><b>PRISMA</b><span>2-4 kishi · reytingli</span><i></i><i></i><i></i></div>
 <p id="uMening"></p>
+<details id="uQoida"><summary>📖 Qanday o'ynaladi?</summary><p class="izoh">2-4 kishi, har kimga 7 ta karta. Stoldagi kartaga rangi yoki belgisi mos kartani tashlang. Mos karta bo'lmasa, bitta oling. ⊘ keyingi odam o'tkazadi, ⇄ yo'nalish teskari, +2 va +4 keyingi odamga karta, ✦ rang tanlash. +4 faqat qo'lingizda stoldagi rang bo'lmasa tashlanadi. 1 ta karta qolayotganda PRISMA tugmasini bosing, aks holda +2. Kartasini birinchi tugatgan yutadi.</p></details>
 <div id="uSonlar"><button id="uSon2" onclick="soniTanla(2)">2<small>1 ga 1</small></button><button id="uSon3" onclick="soniTanla(3)">3<small>3 kishi</small></button><button id="uSon4" class="tanlangan" onclick="soniTanla(4)">4<small>4 kishi</small></button></div>
 <button class="oyin" onclick="tezkor()">⚡ Tezkor o'yin</button>
 <button class="oyin" onclick="yangiXona(false)">👥 Do'stlar bilan</button>
@@ -771,18 +773,22 @@ function musiqaQadami() {
   if (!(musiqaYoniq && !mikYoniq && ([krokoOchiq, unoOchiq].includes(true) ? true : !el("mafia").hidden))) return;
   nota++;
   if (unoOchiq) {
-    const n = [330, 392, 494, 392, 440, 523, 587, 494, 370, 440, 554, 440, 294, 370, 440, 370];
-    chal(n[nota % n.length], .45, .03, "triangle");
-    if (nota % 4 === 0) chal([82, 110, 92, 73][(nota / 4) % 4], 1.4, .06, "sine");
+    // Prisma: sokin, past ovozli kechki akkordlar va bas
+    const a = [[147, 175, 220, 262], [196, 247, 294, 349], [131, 165, 196, 247], [110, 131, 165, 196]];
+    const t = a[Math.floor(nota / 6) % a.length];
+    if (nota % 6 === 0) t.forEach(f => chal(f, 4.2, .018, "triangle"));
+    if (nota % 3 === 0) chal(t[0] / 2, .9, .07);
+    if (nota % 6 === 4) chal(t[2] * 2, 1.8, .012);
   } else if (krokoOchiq) {
-    if (nota % 5 === 0) [[262, 330, 392, 494], [349, 440, 523, 659], [294, 370, 440, 554]][(nota / 5) % 3].forEach((f, i) => setTimeout(() => chal(f, 3.2, .022), i * 220));
-    if (nota % 7 === 3) chal(1568, .9, .012);
+    // Krokodil: dengiz to'lqinidek keng va sekin
+    const a = [[131, 196, 330], [175, 262, 440], [147, 220, 370]];
+    if (nota % 8 === 0) a[(nota / 8) % a.length].forEach((f, i) => setTimeout(() => chal(f, 5.5, .028), i * 600));
   } else if (oyin && oyin.bosqich === "kun") {
     const n = [523, 659, 784, 659, 587, 740, 880, 740];
     chal(n[nota % n.length], 1.2, .035);
   } else if (nota % 4 === 0) {
-    const a = [[110, 131, 165], [87, 110, 131], [98, 123, 147], [82, 98, 123]];
-    a[(nota / 4) % a.length].forEach(f => chal(f, 3.4, .045));
+    const a = [[220, 262, 330], [175, 220, 262], [196, 247, 294], [165, 196, 247]];
+    a[(nota / 4) % a.length].forEach(f => chal(f, 3.4, .03));
     chal(a[(nota / 4) % a.length][2] * 4, 1.6, .012);
   }
 }
@@ -1603,7 +1609,6 @@ function unoChiz() {
   el("uBoshlash").disabled = Object.keys(odamlar).length < 2;
   el("uBoshlash").textContent = Object.keys(odamlar).length < 2 ? "Yana 1 kishi kerak" : "O'yinni boshlash";
   el("uTugat").hidden = !(oyinda && azo);
-  el("uQoida").hidden = oyinda;
   el("uKodQator").hidden = oyinda;
   el("uKodi").textContent = "Xona: " + uKod;
   unoVaqt();
