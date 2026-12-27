@@ -92,18 +92,36 @@ body.kun .bulut, body.kun .tepalik { display:block; }
 #ovozPanel button { padding:13px; }
 #mikTugma { flex:1; }
 #mikTugma.yoniq { background:#14a866; color:white; }
+body.dengiz { color:#effcff; background:#06364f linear-gradient(180deg, #06263f 0%, #0a5670 55%, #118a92 100%) fixed; }
+body.dengiz h2 { color:#dffcff; text-shadow:0 0 14px #35e0d8; }
+body.dengiz button { background:#ffffff1c; border:1px solid #a8f4ef44; }
+body.dengiz .oyin, body.dengiz #mikTugma.yoniq { background:linear-gradient(135deg, #0fb5ba, #1670b8); border-color:#b5fff766; box-shadow:0 6px 18px #00182a55; }
+body.dengiz .yulduz { background:none; border:1px solid #cffffb88; box-shadow:inset 0 0 4px #cffffb66; scale:3; }
+#jamoalar { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+#jamoalar button { padding:10px 6px; min-height:78px; white-space:pre-line; line-height:1.5; font-size:12px; }
+body.dengiz #jamoalar button.meniki { border:2px solid #7dfff0; box-shadow:0 0 16px #35e0d8; }
+#kXabar { white-space:pre-line; line-height:1.6; font-size:14px; }
+#vaqtK { font-family:'Unbounded', sans-serif; font-size:18px; margin:8px 0; }
+#kSoz { font-family:'Unbounded', sans-serif; font-size:19px; color:#fff6a8; }
+#doska { display:block; width:100%; aspect-ratio:1; background:white; border-radius:18px; touch-action:none; box-shadow:0 0 22px #35e0d855; }
+#qalamlar { display:flex; gap:6px; margin:8px 0; }
+#qalamlar button { flex:1; height:38px; border-radius:10px; font-size:18px; }
+body.dengiz #qalamlar button.tanlangan { border:3px solid white; }
+#javobQator { display:flex; gap:8px; margin:10px 0; }
+#javob { flex:1; min-width:0; border:0; border-radius:14px; padding:13px; font-family:'Comfortaa', sans-serif; font-size:16px; }
+#javobQator button { padding:0 18px; }
 [hidden] { display:none !important; }
 </style>
 </head>
 <body>
-<div id="manzara"><svg class="tepalik" viewBox="0 0 400 190" preserveAspectRatio="none"><path d="M0 120L60 70 105 105 180 30 255 100 310 65 400 125V190H0z" fill="#7f9cc4" opacity=".35"/><path d="M0 150L80 100 150 145 235 90 320 150 400 115V190H0z" fill="#4f6d99" opacity=".35"/><path d="M0 170Q100 135 200 165T400 155V190H0z" fill="#2c4672" opacity=".45"/></svg></div>
+<div id="manzara"><svg class="dengizTagi" viewBox="0 0 400 170" preserveAspectRatio="none"><path d="M0 70Q50 45 100 70T200 70T300 70T400 70V170H0z" fill="#35e0d8" opacity=".14"/><path d="M0 100Q50 75 100 100T200 100T300 100T400 100V170H0z" fill="#1fa9c4" opacity=".22"/><path d="M0 140Q70 112 140 138T280 135T400 128V170H0z" fill="#f2dfae" opacity=".35"/><path d="M36 150q-12-22 2-42q12-18 0-36M52 152q10-20-2-34M356 150q12-24-2-44q-10-16 2-34M340 154q-9-18 2-30" stroke="#2fd39a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/></svg><svg class="tepalik" viewBox="0 0 400 190" preserveAspectRatio="none"><path d="M0 120L60 70 105 105 180 30 255 100 310 65 400 125V190H0z" fill="#7f9cc4" opacity=".35"/><path d="M0 150L80 100 150 145 235 90 320 150 400 115V190H0z" fill="#4f6d99" opacity=".35"/><path d="M0 170Q100 135 200 165T400 155V190H0z" fill="#2c4672" opacity=".45"/></svg></div>
 <div id="menu">
 <h2>⋆˚✧ 𝓔𝓼𝓽𝓮𝓵𝓵𝓪 ✧˚⋆</h2>
 <p>O'yinni tanlang</p>
 <button class="oyin" onclick="boshEkran()">🕵️ Mafiya</button>
 <button class="oyin" onclick="tezOrada()">🃏 Uno</button>
-<button class="oyin" onclick="tezOrada()">🧠 Zakovat</button>
-<button class="oyin" onclick="tezOrada()">🐊 Krokodil</button>
+<button class="oyin" onclick="tezOrada()">🌌 Skyline</button>
+<button class="oyin" onclick="krokoOchish()">🐊 Krokodil</button>
 <p id="xabar"></p>
 </div>
 <div id="bosh" hidden>
@@ -134,6 +152,26 @@ body.kun .bulut, body.kun .tepalik { display:block; }
 <p id="rol" hidden></p>
 <button class="oyin" id="tugatish" onclick="tugatish()" hidden>⏹ O'yinni tugatish</button>
 <button class="oyin" onclick="qaytish()">⬅️ Orqaga</button>
+</div>
+<div id="kroko" hidden>
+<h2>🐊 Krokodil</h2>
+<p id="kHolat">Ulanmoqda...</p>
+<div id="krokoOvoz"></div>
+<div id="jamoalar"></div>
+<div id="vaqtK" hidden></div>
+<p id="kXabar"></p>
+<p id="kSoz" hidden></p>
+<div id="kIshora" hidden></div>
+<canvas id="doska" width="360" height="360" hidden></canvas>
+<div id="qalamlar" hidden></div>
+<div id="ishoraQator" hidden><input id="ishora" placeholder="Ishora so'z (javobning o'zi emas)" autocomplete="off" maxlength="40"><button onclick="ishoraBer()">💬</button></div>
+<div id="javobQator" hidden><input id="javob" placeholder="Javobni yozing" autocomplete="off"><button id="javobTugma" onclick="javobBer()">➤</button></div>
+<p id="kOxirgi" class="izoh"></p>
+<button class="oyin" id="kAlmash" onclick="sozAlmash()" hidden>🔄 So'zni almashtirish</button>
+<button class="oyin" id="kBoshlash" onclick="krokoNavbat()" hidden></button>
+<p id="kQoida" class="izoh">2-4 jamoa, har birida 2-3 kishi. Bir kishi chizadi, jamoadoshlari topadi: 2 ball. Oxirgi 20 soniyada boshqalar ham topa oladi: 1 ball. Rasmga harf va raqam yozish mumkin emas. Chizish qiyin bo'lsa, chizuvchi yaqin so'z bilan ishora beradi. Javobning o'zini yozsa, jamoasidan 2 ball ayriladi. 15 ball yutadi.</p>
+<button class="oyin" id="kTugat" onclick="krokoTugat()" hidden>⏹ O'yinni tugatish</button>
+<button class="oyin" onclick="krokoQaytish()">⬅️ Orqaga</button>
 </div>
 <div id="natijaOyna" hidden><div class="ichi">
 <h2 id="golib"></h2>
@@ -385,7 +423,7 @@ function vaqtTekshir() {
 setInterval(vaqtTekshir, 1000);
 
 function tugatish() {
-  if (confirm("O'yin hamma uchun tugatilsinmi?")) xona.remove();
+  if (confirm("O'yin hamma uchun tugatilsinmi?")) mafiyaTozala();
 }
 
 function rolMatni() {
@@ -484,6 +522,7 @@ let navbat = Promise.resolve();
 let gapirayotganlar = [];
 
 function gapiraOladi() {
+  if (krokoOchiq) return !(kroko.holat === "chiz" && kroko.chizuvchi === men);
   if (!oyin) return true;
   if (oyin.bosqich === "tugadi") return true;
   const p = oyin.odam[men];
@@ -513,7 +552,7 @@ async function ovozgaUlan() {
   mikKorinishi();
   try {
     const manba = LivekitClient.TokenSource.developmentTokenServer(TOKEN_SERVER);
-    const kalit = await manba.fetch({ roomName: "mafiya-xona", participantIdentity: men, participantName: ism });
+    const kalit = await manba.fetch({ roomName: krokoOchiq ? "krokodil-xona" : "mafiya-xona", participantIdentity: men, participantName: ism });
     const xonaO = new LivekitClient.Room();
     xonaO.on("trackSubscribed", trek => { if (trek.kind === "audio") document.body.appendChild(trek.attach()); });
     xonaO.on("trackUnsubscribed", trek => trek.detach().forEach(e => e.remove()));
@@ -534,6 +573,19 @@ async function ovozgaUlan() {
 
 function ovozYangila() {
   if (!ovozXona) { mikKorinishi(); return; }
+  if (krokoOchiq) {
+    const kalitK = "kroko/" + gapiraOladi();
+    if (kalitK !== ovozKaliti) {
+      ovozKaliti = kalitK;
+      if (!gapiraOladi()) {
+        const x = ovozXona;
+        mikYoniq = false;
+        navbat = navbat.then(() => x.localParticipant.setMicrophoneEnabled(false)).catch(e => ovozXatosi("⚠️ " + e.message));
+      }
+    }
+    mikKorinishi();
+    return;
+  }
   const tun = !!oyin && oyin.bosqich === "tun";
   const meniki = oyin ? oyin.odam[men] : null;
   const sherik = tun && meniki && mafiyaRollari.includes(meniki.rol)
@@ -593,7 +645,7 @@ function chal(chastota, davom, kuch) {
   o.stop(t + davom);
 }
 function musiqaQadami() {
-  if (!(musiqaYoniq && !mikYoniq && !el("mafia").hidden)) return;
+  if (!(musiqaYoniq && !mikYoniq && (krokoOchiq ? true : !el("mafia").hidden))) return;
   nota++;
   if (oyin && oyin.bosqich === "kun") {
     const n = [523, 659, 784, 659, 587, 740, 880, 740];
@@ -656,6 +708,294 @@ function oqTekshir() {
   oldingiBosqich = hozir;
   if (tunTugadi && !el("mafia").hidden && String(oyin.xabar).startsWith("🕊")) oqOvozi();
 }
+
+// ===== KROKODIL =====
+var krokoOchiq = false;
+var kroko = {};
+let krokoUlandi = false;
+const SOZLAR = ["mushuk","fil","jirafa","pingvin","baliq","kapalak","toshbaqa","quyon","tuya","ari","o'rgimchak","delfin","olma","tarvuz","muzqaymoq","non","palov","somsa","banan","uzum","sabzi","tuxum","tort","choy","uy","daraxt","quyosh","oy","yulduz","bulut","yomg'ir","qor","kamalak","tog'","dengiz","daryo","orol","gul","mashina","samolyot","poyezd","velosiped","kema","raketa","traktor","avtobus","telefon","soat","ko'zoynak","soyabon","kalit","qaychi","kitob","qalam","stol","stul","karavot","deraza","eshik","chiroq","televizor","noutbuk","sumka","tuflya","qalpoq","qo'lqop","shifokor","o'qituvchi","oshpaz","uchuvchi","rassom","dehqon","futbol","shaxmat","suzish","uxlash","raqs","to'y","tug'ilgan kun","arg'imchoq","qorbobo","qo'g'irchoq","shar","sovg'a","ko'prik","minora","chodir","lagan","choynak","arra","bolg'a","narvon","kompas","mikrofon"];
+const RANGLAR = ["#111111","#e03131","#1c7ed6","#2f9e44","#f59f00","#ffffff"];
+let qalam = RANGLAR[0];
+let nuqtalar = [];
+let chizyapti = false;
+let yuborilganVaqt = 0;
+
+const kRef = () => xona.child("kroko");
+const oyinchilar = k => yoki(k.oyinchi, {});
+const azolar = (k, j) => Object.keys(oyinchilar(k)).filter(id => oyinchilar(k)[id] && oyinchilar(k)[id].jamoa === j).sort();
+const balli = (k, j) => yoki(yoki(k.ball, {})["j" + j], 0);
+const tayyorJamoalar = k => [1, 2, 3, 4].filter(j => azolar(k, j).length >= 2);
+const meningJamoam = () => oyinchilar(kroko)[men] ? oyinchilar(kroko)[men].jamoa : 0;
+const tozaSoz = t => t.toLowerCase().replace(/[^a-z0-9\u0400-\u04ff]/g, "");
+const yangiSoz = eski => { let n = eski; while (n === eski) n = SOZLAR[Math.floor(Math.random() * SOZLAR.length)]; return n; };
+
+for (let j = 1; j <= 4; j++) {
+  const b = document.createElement("button");
+  b.onclick = () => jamoagaKir(j);
+  el("jamoalar").appendChild(b);
+}
+RANGLAR.forEach(r => {
+  const b = document.createElement("button");
+  b.style.cssText = "background:" + r;
+  b.textContent = r === "#ffffff" ? "🧽" : "";
+  b.onclick = () => { qalam = r; qalamBelgisi(); };
+  el("qalamlar").appendChild(b);
+});
+const tozalash = document.createElement("button");
+tozalash.textContent = "🗑";
+tozalash.onclick = () => { if (chizaOlaman()) kRef().child("chizma").remove(); };
+el("qalamlar").appendChild(tozalash);
+function qalamBelgisi() {
+  el("qalamlar").querySelectorAll("button").forEach((b, n) => b.className = RANGLAR[n] === qalam ? "tanlangan" : "");
+}
+
+function krokoOchish() {
+  krokoOchiq = true;
+  el("menu").hidden = true;
+  el("kroko").hidden = false;
+  el("krokoOvoz").appendChild(el("ovozPanel"));
+  el("krokoOvoz").appendChild(el("ovozXato"));
+  qalamBelgisi();
+  if (!krokoUlandi) {
+    krokoUlandi = true;
+    kRef().on("value", s => { kroko = yoki(s.val(), {}); krokoChiz(); }, () => { el("kHolat").textContent = "⚠️ Bazaga ulanib bo'lmadi"; });
+  }
+  krokoChiz();
+}
+
+function krokoQaytish() {
+  if (oyinchilar(kroko)[men]) {
+    kRef().child("oyinchi/" + men).onDisconnect().cancel();
+    kRef().child("oyinchi/" + men).remove();
+  }
+  ovozdanChiq();
+  krokoOchiq = false;
+  el("holat").after(el("ovozPanel"), el("ovozXato"));
+  el("kroko").hidden = true;
+  el("menu").hidden = false;
+  document.body.className = "";
+}
+
+async function jamoagaKir(j) {
+  if (meningJamoam() === j) {
+    kRef().child("oyinchi/" + men).remove();
+    return;
+  }
+  if (azolar(kroko, j).length >= 3) return;
+  await kRef().child("oyinchi/" + men).transaction(() => ({ ism: ism, jamoa: j }));
+  kRef().child("oyinchi/" + men).onDisconnect().remove();
+}
+
+function krokoNavbat() {
+  kRef().transaction(k => {
+    if (!k) return k;
+    if (k.holat === "chiz") return;
+    const jamoalar = tayyorJamoalar(k);
+    if (!jamoalar.length) return;
+    if (k.holat !== "orasi") { k.ball = null; k.sanoq = null; k.navbatJ = 0; }
+    const j = yoki(jamoalar.find(x => x > yoki(k.navbatJ, 0)), jamoalar[0]);
+    const a = azolar(k, j);
+    const sanoq = yoki(k.sanoq, {});
+    const n = yoki(sanoq["j" + j], 0);
+    sanoq["j" + j] = n + 1;
+    k.sanoq = sanoq;
+    k.navbatJ = j;
+    k.chizuvchi = a[n % a.length];
+    k.soz = yangiSoz(k.soz);
+    k.almashdi = false;
+    k.holat = "chiz";
+    k.muddat = hozir() + 60000;
+    k.chizma = null;
+    k.ishora = null;
+    k.oxirgi = null;
+    k.xabar = null;
+    return k;
+  });
+}
+
+function sozAlmash() {
+  kRef().transaction(k => {
+    if (!k) return k;
+    if (!(k.holat === "chiz" && k.chizuvchi === men && !k.almashdi)) return;
+    k.soz = yangiSoz(k.soz);
+    k.almashdi = true;
+    k.chizma = null;
+    k.ishora = null;
+    return k;
+  });
+}
+
+function javobBer() {
+  const matn = el("javob").value.trim().slice(0, 30);
+  if (!matn) return;
+  el("javob").value = "";
+  kRef().transaction(k => {
+    if (!k) return k;
+    const men_ = oyinchilar(k)[men];
+    if (!(k.holat === "chiz" && men_ && k.chizuvchi !== men && hozir() < k.muddat)) return;
+    const ozimizniki = men_.jamoa === k.navbatJ;
+    if (!ozimizniki && k.muddat - hozir() > 20000) return;
+    if (tozaSoz(matn) !== tozaSoz(k.soz)) { k.oxirgi = men_.ism + ": " + matn; return k; }
+    const ball = yoki(k.ball, {});
+    ball["j" + men_.jamoa] = yoki(ball["j" + men_.jamoa], 0) + (ozimizniki ? 2 : 1);
+    k.ball = ball;
+    k.xabar = "🎉 " + men_.ism + " topdi! So'z: " + k.soz + "\n" + men_.jamoa + "-jamoaga " + (ozimizniki ? 2 : 1) + " ball";
+    k.holat = ball["j" + men_.jamoa] >= 15 ? "tugadi" : "orasi";
+    k.oxirgi = null;
+    return k;
+  });
+}
+function javobOchildi(ishora, soz) {
+  const sozlar = t => t.toLowerCase().split(/[^a-z0-9\u0400-\u04ff'\u02bb\u02bc\u2018\u2019\u0060]+/).map(tozaSoz).filter(Boolean);
+  const w = tozaSoz(soz);
+  const bolaklar = sozlar(ishora);
+  if (w.length <= 3) return bolaklar.some(b => ["", "lar", "ni", "ga", "da", "ning", "cha"].some(q => b === w + q));
+  if (tozaSoz(ishora).includes(w)) return true;
+  if (sozlar(soz).some(x => x.length >= 4 && bolaklar.some(b => b.startsWith(x)))) return true;
+  return bolaklar.some(b => b.length >= 4 && w.startsWith(b));
+}
+
+function ishoraBer() {
+  const matn = el("ishora").value.trim().slice(0, 40);
+  if (!matn) return;
+  el("ishora").value = "";
+  kRef().transaction(k => {
+    if (!k) return k;
+    if (!(k.holat === "chiz" && k.chizuvchi === men && hozir() < k.muddat)) return;
+    if (!javobOchildi(matn, k.soz)) { k.ishora = Object.values(yoki(k.ishora, {})).concat(matn).slice(-5); return k; }
+    const ball = yoki(k.ball, {});
+    ball["j" + k.navbatJ] = yoki(ball["j" + k.navbatJ], 0) - 2;
+    k.ball = ball;
+    k.xabar = "🚫 Javob aytib qo'yildi! So'z: " + k.soz + "\n" + k.navbatJ + "-jamoadan 2 ball ayrildi";
+    k.holat = "orasi";
+    k.oxirgi = null;
+    return k;
+  });
+}
+el("ishora").onkeydown = e => { if (e.key === "Enter") ishoraBer(); };
+el("javob").onkeydown = e => { if (e.key === "Enter") javobBer(); };
+
+function krokoTugat() {
+  if (!confirm("Krokodil hamma uchun tugatilsinmi?")) return;
+  kRef().transaction(k => k ? { oyinchi: yoki(k.oyinchi, null) } : k);
+}
+
+function krokoVaqt() {
+  if (!(krokoOchiq && kroko.holat === "chiz")) { el("vaqtK").hidden = true; return; }
+  const qoldi = Math.max(0, Math.ceil((kroko.muddat - hozir()) / 1000));
+  el("vaqtK").hidden = false;
+  el("vaqtK").textContent = "⏱ " + qoldi;
+  javobKorinishi();
+  if (hozir() > kroko.muddat) kRef().transaction(k => {
+    if (!k) return k;
+    if (!(k.holat === "chiz" && hozir() > k.muddat)) return;
+    k.holat = "orasi";
+    k.xabar = "⏰ Vaqt tugadi. So'z: " + k.soz;
+    k.oxirgi = null;
+    return k;
+  });
+}
+setInterval(krokoVaqt, 500);
+
+function javobKorinishi() {
+  const j = meningJamoam();
+  const mumkin = kroko.holat === "chiz" && j && kroko.chizuvchi !== men;
+  el("javobQator").hidden = !mumkin;
+  if (!mumkin) return;
+  const ochiq = j === kroko.navbatJ ? true : kroko.muddat - hozir() <= 20000;
+  el("javob").disabled = !ochiq;
+  el("javobTugma").disabled = !ochiq;
+  el("javob").placeholder = ochiq ? "Javobni yozing" : "Oxirgi 20 soniyani kuting";
+}
+
+function krokoChiz() {
+  if (!krokoOchiq) return;
+  document.body.className = "dengiz";
+  const holat = kroko.holat;
+  const j = meningJamoam();
+  el("jamoalar").querySelectorAll("button").forEach((b, n) => {
+    const t = n + 1;
+    const ismlar = azolar(kroko, t).map(id => (holat === "chiz" && id === kroko.chizuvchi ? "🖌 " : "") + oyinchilar(kroko)[id].ism);
+    b.textContent = t + "-jamoa · " + balli(kroko, t) + " ball\n" + (ismlar.length ? ismlar.join("\n") : "➕ qo'shilish");
+    b.className = j === t ? "meniki" : "";
+  });
+  const chizaman = holat === "chiz" && kroko.chizuvchi === men;
+  const chizuvchi = oyinchilar(kroko)[kroko.chizuvchi];
+  if (holat === "chiz") el("kHolat").textContent = chizaman ? "🖌 Siz chizasiz! Mikrofon o'chiq." : "🖌 " + (chizuvchi ? chizuvchi.ism : "Kimdir") + " chizyapti (" + kroko.navbatJ + "-jamoa)";
+  else if (holat === "tugadi") el("kHolat").textContent = "🏆 G'olib: " + [1, 2, 3, 4].reduce((x, y) => balli(kroko, y) > balli(kroko, x) ? y : x) + "-jamoa!";
+  else el("kHolat").textContent = j ? "Siz " + j + "-jamoadasiz" : "Jamoa tanlang";
+  el("kXabar").textContent = holat === "chiz" ? "" : yoki(kroko.xabar, "");
+  el("kSoz").hidden = !chizaman;
+  el("kSoz").textContent = chizaman ? "So'z: " + kroko.soz : "";
+  el("doska").hidden = !["chiz", "orasi"].includes(holat);
+  el("qalamlar").hidden = !chizaman;
+  el("kAlmash").hidden = !(chizaman && !kroko.almashdi);
+  el("ishoraQator").hidden = !chizaman;
+  const ishoralar = holat === "chiz" ? Object.values(yoki(kroko.ishora, {})) : [];
+  el("kIshora").hidden = !ishoralar.length;
+  el("kIshora").textContent = "";
+  ishoralar.forEach(t => { const x = document.createElement("span"); x.textContent = "💬 " + t; el("kIshora").appendChild(x); });
+  el("kOxirgi").textContent = yoki(kroko.oxirgi, "");
+  const boshlasa = holat !== "chiz" && j;
+  const yetarli = tayyorJamoalar(kroko).length > 0;
+  el("kBoshlash").hidden = !boshlasa;
+  el("kBoshlash").disabled = !yetarli;
+  el("kBoshlash").textContent = !yetarli ? "Jamoada kamida 2 kishi kerak" : holat === "orasi" ? "▶️ Keyingi navbat" : "▶️ O'yinni boshlash";
+  el("kQoida").hidden = holat === "chiz";
+  el("kTugat").hidden = !(j && ["chiz", "orasi"].includes(holat));
+  javobKorinishi();
+  krokoVaqt();
+  doskaChiz();
+  ovozYangila();
+}
+
+const qalamQalinligi = r => r === "#ffffff" ? 24 : 4;
+function chiziqChiz(g, rang, p) {
+  g.strokeStyle = rang;
+  g.lineWidth = qalamQalinligi(rang);
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  g.beginPath();
+  g.moveTo(p[0], p[1]);
+  for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
+  g.stroke();
+}
+function doskaChiz() {
+  const g = el("doska").getContext("2d");
+  g.clearRect(0, 0, 360, 360);
+  Object.values(yoki(kroko.chizma, {})).forEach(c => chiziqChiz(g, c.r, c.p.split(",").map(Number)));
+  if (chizyapti && nuqtalar.length) chiziqChiz(g, qalam, nuqtalar);
+}
+
+const chizaOlaman = () => kroko.holat === "chiz" && kroko.chizuvchi === men;
+function nuqta(e) {
+  const r = el("doska").getBoundingClientRect();
+  return [Math.round((e.clientX - r.left) * 360 / r.width), Math.round((e.clientY - r.top) * 360 / r.height)];
+}
+function chiziqYubor() {
+  if (nuqtalar.length && chizaOlaman()) kRef().child("chizma").push({ r: qalam, p: nuqtalar.join(",") });
+  yuborilganVaqt = Date.now();
+}
+el("doska").onpointerdown = e => {
+  if (!chizaOlaman()) return;
+  el("doska").setPointerCapture(e.pointerId);
+  chizyapti = true;
+  nuqtalar = nuqta(e);
+  yuborilganVaqt = Date.now();
+  doskaChiz();
+};
+el("doska").onpointermove = e => {
+  if (!chizyapti) return;
+  nuqtalar.push(...nuqta(e));
+  chiziqChiz(el("doska").getContext("2d"), qalam, nuqtalar.slice(-4));
+  if (Date.now() - yuborilganVaqt > 250) { chiziqYubor(); nuqtalar = nuqtalar.slice(-2); }
+};
+el("doska").onpointerup = el("doska").onpointercancel = () => {
+  if (!chizyapti) return;
+  chizyapti = false;
+  chiziqYubor();
+  nuqtalar = [];
+};
 
 let tanlanganAmal = null;
 
@@ -742,7 +1082,8 @@ function natijaniChizish() {
   Object.values(oyin.odam).forEach(p => quti.appendChild(odamTugma(p, p.ism + "\n" + belgi[p.rol] + " " + p.rol)));
 }
 
-function yana() { xona.remove(); }
+function yana() { mafiyaTozala(); }
+function mafiyaTozala() { xona.child("oyin").remove(); xona.child("joylar").remove(); }
 function menyu() { el("natijaOyna").hidden = true; el("bosh").hidden = true; qaytish(); }
 
 function chizish() {
@@ -764,7 +1105,7 @@ function chizish() {
   } else {
     el("holat").textContent = "O'tirganlar: " + soni + "/30 (kamida " + MIN + ")";
   }
-  document.body.className = oyin && !el("mafia").hidden ? oyin.bosqich : "";
+  document.body.className = krokoOchiq ? "dengiz" : oyin && !el("mafia").hidden ? oyin.bosqich : "";
   const meniki = oyin ? oyin.odam[men] : null;
   el("stiker").hidden = !meniki;
   el("stiker").textContent = meniki ? (meniki.tirik ? belgi[meniki.rol] : "🕊") : "";
@@ -776,8 +1117,12 @@ function chizish() {
   vaqtTekshir();
 }
 
+let oxirgiMafiya = "";
 xona.on("value", s => {
   const d = yoki(s.val(), {});
+  const holati = JSON.stringify([d.joylar, d.oyin]);
+  if (holati === oxirgiMafiya) return;
+  oxirgiMafiya = holati;
   band = yoki(d.joylar, {});
   oyin = d.oyin && d.oyin.odam ? d.oyin : null;
   if (oyin) xona.child("joylar").onDisconnect().cancel();
