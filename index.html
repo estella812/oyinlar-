@@ -201,6 +201,14 @@ body.prizma #uSonlar button.tanlangan { background:linear-gradient(135deg, #6a3b
 #uTop { white-space:pre-line; line-height:1.9; font-size:13px; }
 #uQoida { margin:8px 0; padding:11px; border-radius:12px; background:#ffffff0d; border:1px solid #aab4ff33; }
 #uQoida summary { cursor:pointer; font-weight:700; }
+body.skyline { background:linear-gradient(170deg, #12204d, #2a4a8f 55%, #101a3f) fixed; color:#fff; }
+body.skyline .tepalik, body.skyline .dengizTagi, body.skyline .bulut { display:none; }
+#skyTuxumlar { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#skyTuxumlar button { display:flex; flex-direction:column; align-items:center; padding:10px 4px; border-radius:18px; background:linear-gradient(160deg, #ffffff2e, #ffffff0d); border:1px solid #ffffff55; }
+#skyTuxumlar small { font-size:10px; opacity:.8; margin-top:4px; }
+#skyKolleksiya { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; font-size:12px; }
+#skyTop { white-space:pre-line; line-height:1.9; font-size:13px; }
+#skyMaydon { display:block; width:100%; max-height:74vh; aspect-ratio:2/3; object-fit:contain; border-radius:20px; touch-action:none; user-select:none; cursor:pointer; margin-bottom:8px; }
 [hidden] { display:none !important; }
 </style>
 </head>
@@ -211,7 +219,7 @@ body.prizma #uSonlar button.tanlangan { background:linear-gradient(135deg, #6a3b
 <p>O'yinni tanlang</p>
 <button class="oyin" onclick="boshEkran()">🕵️ Mafiya</button>
 <button class="oyin" onclick="unoOchish()">💠 Prisma</button>
-<button class="oyin" onclick="tezOrada()">🌌 Skyline</button>
+<button class="oyin" onclick="skyOchish()">🌌 Skyline</button>
 <button class="oyin" onclick="krokoOchish()">🐊 Krokodil</button>
 <p id="xabar"></p>
 </div>
@@ -295,6 +303,23 @@ body.prizma #uSonlar button.tanlangan { background:linear-gradient(135deg, #6a3b
 <p><b>🏆 Reyting</b></p>
 <p id="uTop"></p>
 <button class="oyin" onclick="lobbiQaytish()">‹ Orqaga</button>
+</div>
+<div id="sky" hidden>
+<h2>SKYLINE</h2>
+<button id="skyMusiqaTugma" class="oyin" onclick="skyOvoz()">🎵 Musiqani yoqish</button>
+<div id="skyUy">
+<p>Tuxum tanlang va qushingizni katta qiling</p>
+<div id="skyTuxumlar"></div>
+<p><b>🏛 Kolleksiya</b></p>
+<div id="skyKolleksiya"></div>
+<p><b>🏆 Reyting</b></p>
+<p id="skyTop"></p>
+<button class="oyin" onclick="skyQaytish()">‹ Orqaga</button>
+</div>
+<div id="skyOyin" hidden>
+<canvas id="skyMaydon" width="360" height="540"></canvas>
+<button class="oyin" onclick="skyTanlov()">‹ Tuxumlarga qaytish</button>
+</div>
 </div>
 <div id="natijaOyna" hidden><div class="ichi">
 <h2 id="golib"></h2>
@@ -770,19 +795,17 @@ function chal(chastota, davom, kuch, tur) {
   o.stop(t + davom);
 }
 function musiqaQadami() {
-  if (!(musiqaYoniq && !mikYoniq && ([krokoOchiq, unoOchiq].includes(true) ? true : !el("mafia").hidden))) return;
+  if (!(musiqaYoniq && !mikYoniq && ([krokoOchiq, unoOchiq, skyOchiq].includes(true) ? true : !el("mafia").hidden))) return;
   nota++;
-  if (unoOchiq) {
+  if (skyOchiq) {
+    skyMusiqa();
+  } else if (unoOchiq) {
     // Prisma: sokin, past ovozli kechki akkordlar va bas
     const a = [[147, 175, 220, 262], [196, 247, 294, 349], [131, 165, 196, 247], [110, 131, 165, 196]];
     const t = a[Math.floor(nota / 6) % a.length];
     if (nota % 6 === 0) t.forEach(f => chal(f, 4.2, .018, "triangle"));
     if (nota % 3 === 0) chal(t[0] / 2, .9, .07);
     if (nota % 6 === 4) chal(t[2] * 2, 1.8, .012);
-  } else if (krokoOchiq) {
-    // Krokodil: dengiz to'lqinidek keng va sekin
-    const a = [[131, 196, 330], [175, 262, 440], [147, 220, 370]];
-    if (nota % 8 === 0) a[(nota / 8) % a.length].forEach((f, i) => setTimeout(() => chal(f, 5.5, .028), i * 600));
   } else if (oyin && oyin.bosqich === "kun") {
     const n = [523, 659, 784, 659, 587, 740, 880, 740];
     chal(n[nota % n.length], 1.2, .035);
@@ -1618,6 +1641,364 @@ function unoChiz() {
 const taklifKodi = new URLSearchParams(location.search).get("x");
 if (taklifKodi) setTimeout(() => { unoOchish(); kodBilanKir(taklifKodi); }, 0);
 
+const SKY_H = 540, SKY_W = 360, MAX_LEVEL = 50;
+const QUSHLAR = {
+  burgut: { nom: "Burgut", tana: "#8a5a33", qorin: "#d9b382", qanot: "#5e3a1f", bosh: "#fbf7ef", tumshuq: "#f5b822", tuxum: ["#fffaf0", "#d8b25a"],
+    osmon: [["#7fc4ff", "#eef8ff"], ["#5fa8f5", "#fdf1d6"], ["#7b8ff0", "#ffd9c4"], ["#4a5fc4", "#f3b7d8"], ["#1d2a6b", "#8fa8ff"]], ustun: ["#ffffff", "#d9e6f5", "#d4a93c"], olam: "Oq osmon saroyi",
+    kuy: [523, 659, 784, 1047, 880, 784, 659, 784, 587, 740, 880, 1175, 988, 880, 740, 587], bas: [131, 147], tur: "sine" },
+  lochin: { nom: "Lochin", tana: "#46607f", qorin: "#e6e2d6", qanot: "#2b3d57", bosh: "#35496a", tumshuq: "#ffcf4a", tuxum: ["#f6d9a8", "#b5713a"],
+    osmon: [["#ffb36b", "#ffe9c2"], ["#ff8f6b", "#ffd59a"], ["#c75c8a", "#ffb27a"], ["#5b3b8c", "#ff8f7a"], ["#141a45", "#6b4f9e"]], ustun: ["#c98a4b", "#eec07c", "#7a4a24"], olam: "Qadimiy sahro",
+    kuy: [440, 523, 587, 659, 587, 523, 440, 392, 440, 523, 659, 784, 659, 587, 523, 440], bas: [110, 98], tur: "triangle" },
+  ajdar: { nom: "Ajdar", tana: "#7d2fa8", qorin: "#ffb36b", qanot: "#c8356f", bosh: "#8f3bbd", tumshuq: "#5a1f7a", tuxum: ["#9b4dcc", "#ff7a3d"],
+    osmon: [["#2a1140", "#8a2f55"], ["#1b0b33", "#b0432f"], ["#12051f", "#d1622a"], ["#07142e", "#2f8f8a"], ["#05030f", "#5b2a8a"]], ustun: ["#1d1424", "#3b2a46", "#ff7a2f"], olam: "Olovli vodiy",
+    kuy: [294, 349, 440, 587, 523, 440, 349, 440, 262, 330, 392, 523, 466, 392, 330, 392], bas: [73, 65], tur: "triangle" },
+  kubik: { nom: "Kubik qush", tana: "#35c4b5", qorin: "#d8fff8", qanot: "#1d8f86", bosh: "#4fe0cf", tumshuq: "#ff9d2e", tuxum: ["#8fe06a", "#8a5a33"],
+    osmon: [["#78c8ff", "#c9f0ff"], ["#62b6f0", "#d8ffd0"], ["#f0a860", "#ffe6b0"], ["#3a3f7a", "#8a7fd0"], ["#0b1030", "#2b3a70"]], ustun: ["#9a6a3f", "#7c5232", "#5cbf4a"], olam: "Kubiklar olami",
+    kuy: [392, 392, 523, 392, 659, 587, 523, 392, 440, 440, 587, 440, 698, 659, 587, 440], bas: [98, 87], tur: "square" }
+};
+let skyOchiq = false, sq = null, skyKadr = 0, skyOldingi = 0, skyUlandi = false, skyHamma = {};
+let skyMal = { qush: {} };
+try { skyMal = yoki(JSON.parse(localStorage.getItem("skyline_" + men)), skyMal); } catch (e) {}
+
+const ustunSoni = L => Math.floor((L - 1) / 5) * 10 + [10, 11, 12, 13, 15][(L - 1) % 5];
+const qushR = L => 11 + (Math.min(L, MAX_LEVEL) - 1) * .22;
+const oraliq = L => qushR(L) * 2 + 128 - Math.min(L, MAX_LEVEL) * .6;
+const tezlik = L => 125 + L * 1.2;
+const zona = L => Math.min(4, Math.floor((L - 1) / 10));
+const skyBall = m => Object.values(yoki(m.qush, {})).reduce((s, x) => s + x.level - 1, 0);
+
+function skyBirlashtir(a, b) {
+  const q = Object.assign({}, yoki(a.qush, {}));
+  Object.keys(yoki(b.qush, {})).forEach(k => { if (!q[k]) q[k] = b.qush[k]; else if (b.qush[k].level > q[k].level) q[k] = b.qush[k]; });
+  return { qush: q };
+}
+function skySaqla() {
+  try { localStorage.setItem("skyline_" + men, JSON.stringify(skyMal)); } catch (e) {}
+  xona.child("skyline/" + men).transaction(bor => {
+    const m = skyBirlashtir(yoki(bor, {}), skyMal);
+    return { ism: ism, ball: skyBall(m), qush: m.qush };
+  });
+}
+function skyOchish() {
+  skyOchiq = true;
+  el("menu").hidden = true;
+  el("sky").hidden = false;
+  document.body.className = "skyline";
+  if (!skyUlandi) {
+    skyUlandi = true;
+    xona.child("skyline").on("value", s => {
+      skyHamma = yoki(s.val(), {});
+      if (skyHamma[men]) skyMal = skyBirlashtir(skyMal, skyHamma[men]);
+      skyTanlovChiz();
+    });
+  }
+  skyTanlov();
+}
+function skyQaytish() {
+  cancelAnimationFrame(skyKadr);
+  skyOchiq = false;
+  sq = null;
+  el("sky").hidden = true;
+  el("menu").hidden = false;
+  document.body.className = "";
+}
+function skyTanlov() {
+  cancelAnimationFrame(skyKadr);
+  sq = null;
+  el("skyOyin").hidden = true;
+  el("skyUy").hidden = false;
+  skyTanlovChiz();
+}
+function skyTanlovChiz() {
+  if (!(skyOchiq && !el("skyUy").hidden)) return;
+  const joy = el("skyTuxumlar");
+  joy.textContent = "";
+  const kol = el("skyKolleksiya");
+  kol.textContent = "";
+  Object.keys(QUSHLAR).forEach(k => {
+    const t = QUSHLAR[k];
+    const h = skyMal.qush[k];
+    const b = document.createElement("button");
+    const c = document.createElement("canvas");
+    c.width = 110; c.height = 100;
+    const g = c.getContext("2d");
+    if (h) qushRasm(g, k, 55, 52, 12 + h.level * .3, h.level, 0, false);
+    else tuxumRasm(g, k, 55, 52, 34, 0);
+    b.appendChild(c);
+    const n = document.createElement("span");
+    n.textContent = h ? t.nom : t.nom + " tuxumi";
+    const m = document.createElement("small");
+    m.textContent = !h ? t.olam : h.level > MAX_LEVEL ? "🏛 Haykal olindi" : "Level " + h.level + " / " + MAX_LEVEL;
+    b.appendChild(n); b.appendChild(m);
+    b.onclick = () => skyBoshla(k);
+    joy.appendChild(b);
+    if (h && h.level > MAX_LEVEL) {
+      const x = document.createElement("canvas");
+      x.width = 110; x.height = 130;
+      haykalRasm(x.getContext("2d"), k, 55, 62);
+      kol.appendChild(x);
+    }
+  });
+  if (!kol.firstChild) kol.textContent = "Hali haykal yo'q. Birinchi qushingizni 50-levelgacha katta qiling.";
+  const top = Object.values(skyHamma).sort((a, b) => b.ball - a.ball).slice(0, 5);
+  el("skyTop").textContent = top.length ? top.map((r, i) => (i + 1) + ". " + r.ism + "  " + r.ball + " level").join("\n") : "Hali natija yo'q";
+}
+function skyBoshla(k) {
+  audioTayyorla();
+  const h = skyMal.qush[k];
+  el("skyUy").hidden = true;
+  el("skyOyin").hidden = false;
+  sq = { tur: k, L: h ? Math.min(h.level, MAX_LEVEL) : 1, holat: h ? "kut" : "tuxum", yoriq: 0, nazorat: 0, vaqt: 0, qanot: 0, silkin: 0 };
+  skyQayta();
+  if (h && h.level > MAX_LEVEL) sq.holat = "haykal";
+  skyOldingi = 0;
+  cancelAnimationFrame(skyKadr);
+  skyKadr = requestAnimationFrame(skyQadam);
+}
+function skyQayta() {
+  sq.y = SKY_H / 2; sq.v = 0; sq.otgan = sq.nazorat; sq.ustunlar = []; sq.yaratilgan = sq.nazorat; sq.oldingiPast = 190;
+}
+function skyBos() {
+  audioTayyorla();
+  if (!sq) return;
+  if (sq.holat === "tuxum") {
+    sq.yoriq++; sq.silkin = .35; chal(300 + sq.yoriq * 90, .2, .09, "triangle");
+    if (sq.yoriq >= 4) {
+      sq.holat = "chiqdi"; sq.vaqt = 0;
+      skyMal.qush[sq.tur] = { level: 1 };
+      skySaqla();
+      [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => chal(f, .5, .07), i * 130));
+    }
+    return;
+  }
+  if (sq.holat === "haykal") return;
+  if (["yiqildi", "otdi", "chiqdi"].includes(sq.holat)) {
+    if (sq.vaqt < .6) return;
+    if (sq.holat === "otdi") { sq.L++; sq.nazorat = 0; }
+    skyQayta(); sq.holat = "kut";
+    return;
+  }
+  sq.holat = "uch";
+  sq.v = -320;
+  sq.qanot = .22;
+}
+function skyHisob(dt) {
+  sq.vaqt += dt;
+  sq.silkin = Math.max(0, sq.silkin - dt);
+  sq.qanot = Math.max(0, sq.qanot - dt);
+  if (sq.holat !== "uch") return;
+  const L = sq.L, r = qushR(L), gap = oraliq(L), eni = 52 + r / 2;
+  sq.v = Math.min(520, sq.v + 1000 * dt);
+  sq.y += sq.v * dt;
+  const jami = ustunSoni(L);
+  const oxirgi = sq.ustunlar[sq.ustunlar.length - 1];
+  if (sq.yaratilgan < jami && (oxirgi ? oxirgi.x < SKY_W - 175 - r : true)) {
+    let past = 50 + Math.random() * (SKY_H - gap - 100);
+    past = Math.max(sq.oldingiPast - 160, Math.min(sq.oldingiPast + 160, past));
+    sq.oldingiPast = past;
+    sq.ustunlar.push({ x: SKY_W + 40, past: past, otdi: false });
+    sq.yaratilgan++;
+  }
+  sq.ustunlar.forEach(u => {
+    u.x -= tezlik(L) * dt;
+    if (!u.otdi && u.x + eni < 90 - r) {
+      u.otdi = true; sq.otgan++; chal(1320, .12, .05);
+      if (sq.otgan % 10 === 0 && sq.otgan < jami) { sq.nazorat = sq.otgan; chal(1760, .35, .05); }
+    }
+  });
+  sq.ustunlar = sq.ustunlar.filter(u => u.x > -eni - 10);
+  const h = r * .78;
+  const urildi = sq.ustunlar.some(u => [90 + h > u.x, 90 - h < u.x + eni, yoki(sq.y - h < u.past, sq.y + h > u.past + gap)].every(Boolean));
+  if (yoki(urildi, yoki(sq.y > SKY_H - h, sq.y < h))) { sq.holat = "yiqildi"; sq.vaqt = 0; chal(130, .45, .14, "triangle"); return; }
+  if (sq.otgan >= jami) {
+    sq.holat = "otdi"; sq.vaqt = 0;
+    skyMal.qush[sq.tur] = { level: Math.max(sq.L + 1, yoki(skyMal.qush[sq.tur], { level: 1 }).level) };
+    skySaqla();
+    [659, 784, 988, 1319].forEach((f, i) => setTimeout(() => chal(f, .6, .07), i * 120));
+    if (sq.L >= MAX_LEVEL) sq.holat = "haykal";
+  }
+}
+function shar(g, x, y, rx, ry, rang, burchak) { g.fillStyle = rang; g.beginPath(); g.ellipse(x, y, rx, ry, yoki(burchak, 0), 0, 7); g.fill(); }
+function shakl(g, rang, n) { g.fillStyle = rang; g.beginPath(); n.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); }
+function qushRasm(g, k, x, y, r, L, qanot, oltin) {
+  const t = QUSHLAR[k];
+  const c = oltin ? { tana: "#d9a92e", qorin: "#ffe9a0", qanot: "#a87715", bosh: "#f2c84b", tumshuq: "#8a5f0e" } : t;
+  const u = qanot > 0 ? -1 : 1;
+  g.save(); g.translate(x, y); g.scale(r / 16, r / 16);
+  if (L >= 40 && !oltin) { g.shadowColor = "#ffd65a"; g.shadowBlur = 14; }
+  if (k === "kubik") {
+    const kv = (a, b, w, h, rang) => { g.fillStyle = rang; g.fillRect(a, b, w, h); };
+    kv(-24, -6, 9, 8, c.qanot); if (L >= 20) kv(-30, -12, 8, 8, c.tana);
+    kv(-16, -12, 28, 26, c.tana); kv(-9, 2, 18, 12, c.qorin); kv(2, -20, 18, 18, c.bosh);
+    kv(12, -16, 6, 6, "#fff"); kv(15, -14, 3, 3, "#111"); kv(20, -10, 9, 6, c.tumshuq);
+    kv(-13, u < 0 ? -14 : 0, 15, 9, c.qanot);
+    if (L >= 30) kv(6, -26, 9, 6, "#ffd65a");
+  } else {
+    const dum = L >= 25 ? 34 : 26;
+    if (k === "ajdar") {
+      g.strokeStyle = c.tana; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(-10, 4); g.quadraticCurveTo(-26, 14, -dum, -2); g.stroke();
+      shakl(g, c.qanot, [[-dum - 7, -6], [-dum + 2, -11], [-dum + 2, 2]]);
+    } else shakl(g, c.qanot, [[-10, -3], [-dum, -8], [-dum + 5, 0], [-dum, 8], [-10, 7]]);
+    shar(g, -2, 2, 16, k === "lochin" ? 11 : 13, c.tana);
+    shar(g, 1, 7, 10, 6, c.qorin);
+    shar(g, 10, -7, 10, 9.5, c.bosh);
+    if (k === "ajdar") {
+      shakl(g, "#ffe0a0", [[5, -13], [-1, -24], [10, -15]]); shakl(g, "#ffe0a0", [[11, -15], [10, -26], [16, -13]]);
+      shar(g, 19, -4, 7, 5, c.bosh);
+    } else shakl(g, c.tumshuq, k === "burgut" ? [[18, -11], [27, -7], [28, 0], [23, -3], [18, -2]] : [[18, -10], [28, -5], [18, -3]]);
+    shar(g, 13, -9, 3.2, 3.2, k === "burgut" ? "#ffd23f" : "#fff"); shar(g, 13.8, -9, 1.7, 1.7, "#14101c");
+    if (L >= 30) shakl(g, k === "ajdar" ? "#ff7a2f" : "#ffd65a", [[4, -15], [-4, -21], [7, -17]]);
+    const q = k === "ajdar" ? [[2, -1], [-6, 22 * u], [-9, 9 * u], [-15, 18 * u], [-16, 6 * u], [-22, 9 * u], [-12, 1]] : k === "lochin" ? [[4, -1], [-22, 21 * u], [-15, 6 * u], [-9, 2]] : [[5, 0], [-4, 20 * u], [-8, 14 * u], [-12, 19 * u], [-14, 12 * u], [-19, 14 * u], [-13, 2]];
+    shakl(g, c.qanot, q);
+  }
+  g.restore();
+}
+function tuxumRasm(g, k, x, y, r, yoriq) {
+  const t = QUSHLAR[k];
+  const gr = g.createRadialGradient(x - r * .3, y - r * .5, 2, x, y, r * 1.5);
+  gr.addColorStop(0, t.tuxum[0]); gr.addColorStop(1, t.tuxum[1]);
+  if (k === "kubik") {
+    g.fillStyle = t.tuxum[0];
+    [[-2, -5, 4], [-3, -4, 6], [-4, -2, 8], [-4, 0, 8], [-4, 2, 8], [-3, 4, 6]].forEach(s => g.fillRect(x + s[0] * r / 5, y + s[1] * r / 5, s[2] * r / 5, r * .42));
+    g.fillStyle = t.tuxum[1]; [[-2, -2], [1, 0], [-1, 2], [2, -3]].forEach(s => g.fillRect(x + s[0] * r / 5, y + s[1] * r / 5, r / 5, r / 5));
+  } else {
+    shar(g, x, y, r * .78, r, gr);
+    [[-.3, -.4, .12], [.3, .1, .16], [-.2, .45, .1], [.15, -.6, .08]].forEach(s => shar(g, x + s[0] * r, y + s[1] * r, s[2] * r, s[2] * r, t.tuxum[1]));
+  }
+  g.strokeStyle = "#3a2618"; g.lineWidth = 2;
+  for (let i = 0; i < yoriq; i++) {
+    const a = [-.5, .35, -.1, .55][i] * r;
+    g.beginPath(); g.moveTo(x + a, y - r * .35 + i * r * .2); g.lineTo(x + a + r * .2, y - r * .12 + i * r * .2); g.lineTo(x + a - r * .05, y + r * .05 + i * r * .2); g.lineTo(x + a + r * .18, y + r * .28 + i * r * .1); g.stroke();
+  }
+}
+function haykalRasm(g, k, x, y) {
+  qushRasm(g, k, x, y, 23, 50, 1, true);
+  g.fillStyle = "#e9e4d8"; g.fillRect(x - 34, y + 30, 68, 9); g.fillRect(x - 27, y + 39, 54, 20); g.fillRect(x - 38, y + 59, 76, 8);
+  g.fillStyle = "#8a6a1c"; g.textAlign = "center"; g.font = "bold 11px sans-serif"; g.fillText(QUSHLAR[k].nom, x, y + 53);
+}
+function ustunRasm(g, k, x, y, eni, boy, tepa) {
+  if (boy <= 0) return;
+  const t = QUSHLAR[k], c = t.ustun;
+  const lab = tepa ? y + boy - 14 : y;
+  if (k === "kubik") {
+    for (let j = 0; j < boy; j += 18) {
+      const yy = tepa ? y + boy - j - 18 : y + j;
+      for (let i = 0; i < 3; i++) { g.fillStyle = (i + j / 18) % 2 ? c[0] : c[1]; g.fillRect(x + i * eni / 3, yy, eni / 3 + .5, 18.5); }
+    }
+    g.fillStyle = c[2]; g.fillRect(x - 3, lab, eni + 6, 14);
+    g.fillStyle = "#7fe06a"; for (let i = 0; i < 6; i += 2) g.fillRect(x + i * eni / 6, lab, eni / 6, 6);
+    return;
+  }
+  const gr = g.createLinearGradient(x, 0, x + eni, 0);
+  gr.addColorStop(0, c[1]); gr.addColorStop(.4, c[0]); gr.addColorStop(1, c[1]);
+  g.fillStyle = gr; g.fillRect(x, y, eni, boy);
+  g.fillStyle = c[2]; g.strokeStyle = c[2];
+  if (k === "burgut") {
+    g.fillRect(x + 8, y, 2, boy); g.fillRect(x + eni - 10, y, 2, boy);
+    for (let j = 34; j < boy - 24; j += 46) {
+      const yy = tepa ? y + boy - j : y + j;
+      shakl(g, c[2], [[x + eni / 2, yy - 10], [x + eni / 2 + 8, yy], [x + eni / 2, yy + 10], [x + eni / 2 - 8, yy]]);
+      shar(g, x + eni / 2, yy, 3, 3, "#fff");
+    }
+    g.fillStyle = c[2]; g.fillRect(x - 6, lab, eni + 12, 14); g.fillStyle = "#fff6d0"; g.fillRect(x - 6, lab + 3, eni + 12, 3);
+  } else if (k === "lochin") {
+    for (let j = 20; j < boy - 18; j += 26) {
+      const yy = tepa ? y + boy - j : y + j;
+      g.fillRect(x, yy, eni, 3);
+      g.lineWidth = 2; g.beginPath(); g.arc(x + eni / 2, yy + 17, 7, 3.14, 0); g.stroke();
+    }
+    g.fillRect(x - 6, lab, eni + 12, 14); g.fillStyle = "#3fb8b0"; for (let i = x - 2; i < x + eni; i += 12) g.fillRect(i, lab + 4, 6, 6);
+  } else {
+    g.lineWidth = 2.5; g.shadowColor = c[2]; g.shadowBlur = 8;
+    g.beginPath();
+    for (let j = 0; j < boy; j += 22) { const yy = y + j; g.lineTo(x + eni * (.3 + .4 * ((j / 22) % 2)), yy); }
+    g.stroke(); g.shadowBlur = 0;
+    for (let i = 0; i < 4; i++) shakl(g, c[2], tepa ? [[x + i * eni / 4, y + boy - 2], [x + (i + .5) * eni / 4, y + boy + 9], [x + (i + 1) * eni / 4, y + boy - 2]] : [[x + i * eni / 4, y + 2], [x + (i + .5) * eni / 4, y - 9], [x + (i + 1) * eni / 4, y + 2]]);
+  }
+}
+function fonRasm(g, k, L, vaqt) {
+  const t = QUSHLAR[k], z = zona(L), o = t.osmon[z];
+  const gr = g.createLinearGradient(0, 0, 0, SKY_H);
+  gr.addColorStop(0, o[0]); gr.addColorStop(1, o[1]);
+  g.fillStyle = gr; g.fillRect(0, 0, SKY_W, SKY_H);
+  const surish = (i, s) => ((i * 131 - vaqt * s) % (SKY_W + 120) + SKY_W + 120) % (SKY_W + 120) - 60;
+  if (z >= 3 ? true : k === "ajdar") for (let i = 0; i < 45; i++) shar(g, i * 97 % SKY_W, i * 61 % 330, i % 9 ? 1 : 2, i % 9 ? 1 : 2, "#ffffffaa");
+  shar(g, 290, 80, 30, 30, z >= 3 ? "#f4f1ff" : "#fff6cf");
+  if (k === "burgut") {
+    for (let i = 0; i < 6; i++) { const x = surish(i, 14), y = 70 + i * 83 % 420; [[0, 0, 34, 13], [22, -8, 22, 14], [-22, -4, 20, 11]].forEach(s => shar(g, x + s[0], y + s[1], s[2], s[3], "#ffffff77")); }
+    g.strokeStyle = "#ffffff55"; g.lineWidth = 1.5; g.beginPath(); g.arc(290, 80, 46 + Math.sin(vaqt * 2) * 3, 0, 7); g.stroke();
+  } else if (k === "lochin") {
+    for (let i = 0; i < 4; i++) { const x = surish(i, 12); shakl(g, "#7a3f3a66", [[x - 80, SKY_H], [x, SKY_H - 110 - i * 14], [x + 80, SKY_H]]); }
+    for (let i = 0; i < 3; i++) shar(g, surish(i + 2, 30), 470 + i * 20, 130, 40, "#d9985588");
+  } else if (k === "ajdar") {
+    for (let i = 0; i < 5; i++) { const x = surish(i, 10); shakl(g, "#12081899", [[x - 70, SKY_H], [x - 12, SKY_H - 130 - i * 11], [x + 12, SKY_H - 130 - i * 11], [x + 70, SKY_H]]); }
+    for (let i = 0; i < 24; i++) shar(g, surish(i, 25), SKY_H - ((i * 47 + vaqt * (30 + i % 5 * 8)) % 380), 2, 2, "#ffa04a");
+  } else {
+    for (let i = 0; i < 5; i++) { const x = surish(i, 16), y = 50 + i * 67 % 260; g.fillStyle = "#ffffffaa"; g.fillRect(x, y, 48, 14); g.fillRect(x + 12, y - 10, 24, 10); }
+    for (let x = -((vaqt * 40) % 32); x < SKY_W; x += 32) { const h = 34 + 16 * (Math.floor((x + vaqt * 40) / 32) % 3); g.fillStyle = "#3f9a45"; g.fillRect(x, SKY_H - h, 32, 10); g.fillStyle = "#7c5232"; g.fillRect(x, SKY_H - h + 10, 32, h); }
+  }
+}
+function yozuv(g, matn, y, olcham) {
+  g.font = "bold " + olcham + "px sans-serif"; g.textAlign = "center"; g.lineWidth = 4; g.strokeStyle = "#1b1440aa"; g.lineJoin = "round";
+  g.strokeText(matn, SKY_W / 2, y); g.fillStyle = "#fff"; g.fillText(matn, SKY_W / 2, y);
+}
+function skyChiz(vaqt) {
+  const g = el("skyMaydon").getContext("2d");
+  const k = sq.tur, L = sq.L, r = qushR(L);
+  fonRasm(g, k, L, vaqt);
+  if (sq.holat === "tuxum") {
+    g.save(); g.translate(180 + Math.sin(sq.silkin * 50) * sq.silkin * 24, 290);
+    tuxumRasm(g, k, 0, 0, 74, sq.yoriq); g.restore();
+    yozuv(g, QUSHLAR[k].nom + " tuxumi", 130, 26);
+    yozuv(g, "Ochish uchun bosing: " + (4 - sq.yoriq), 440, 18);
+    return;
+  }
+  if (sq.holat === "chiqdi") {
+    qushRasm(g, k, 180, 290 + Math.sin(vaqt * 5) * 6, 40, 1, Math.sin(vaqt * 12) > 0 ? 1 : 0, false);
+    yozuv(g, QUSHLAR[k].nom + " bolasi chiqdi!", 150, 24);
+    yozuv(g, "Uni uchishga o'rgating. Bosing", 430, 17);
+    return;
+  }
+  if (sq.holat === "haykal") {
+    for (let i = 0; i < 26; i++) shar(g, i * 73 % SKY_W, (i * 41 + vaqt * 40) % SKY_H, 3, 3, "#ffe27a");
+    g.save(); g.translate(180, 270); g.scale(2.3, 2.3); haykalRasm(g, k, 0, -6); g.restore();
+    yozuv(g, "50-level tugadi!", 90, 28);
+    yozuv(g, "Haykal kolleksiyaga qo'shildi", 500, 18);
+    return;
+  }
+  const eni = 52 + r / 2, gap = oraliq(L);
+  sq.ustunlar.forEach(u => { ustunRasm(g, k, u.x, 0, eni, u.past, true); ustunRasm(g, k, u.x, u.past + gap, eni, SKY_H - u.past - gap, false); });
+  const y = sq.holat === "kut" ? sq.y + Math.sin(vaqt * 4) * 6 : sq.y;
+  g.save(); g.translate(90, y); g.rotate(sq.holat === "uch" ? Math.max(-.35, Math.min(.7, sq.v / 800)) : 0);
+  qushRasm(g, k, 0, 0, r, L, sq.holat === "kut" ? (Math.sin(vaqt * 10) > 0 ? 1 : 0) : sq.qanot, false); g.restore();
+  yozuv(g, "Level " + L, 34, 17);
+  yozuv(g, sq.otgan + " / " + ustunSoni(L), 76, 34);
+  if (sq.holat === "kut") yozuv(g, sq.nazorat ? "Nazorat nuqtasidan davom: bosing" : "Uchish uchun bosing", 420, 17);
+  if (sq.holat === "yiqildi") { yozuv(g, "Yiqildingiz!", 230, 30); yozuv(g, sq.nazorat ? sq.nazorat + "-ustundan davom etasiz" : "Yana urinib ko'ring", 270, 17); }
+  if (sq.holat === "otdi") { yozuv(g, "Level " + L + " o'tildi!", 230, 28); yozuv(g, "Qushingiz katta bo'ldi", 270, 17); yozuv(g, "Davom etish uchun bosing", 300, 15); }
+}
+function skyQadam(vaqt) {
+  if (!sq) return;
+  const dt = skyOldingi ? Math.min(.033, (vaqt - skyOldingi) / 1000) : 0;
+  skyOldingi = vaqt;
+  skyHisob(dt);
+  skyChiz(vaqt / 1000);
+  skyKadr = requestAnimationFrame(skyQadam);
+}
+function skyMusiqa() {
+  const t = QUSHLAR[sq ? sq.tur : "burgut"];
+  const kuch = t.tur === "square" ? .012 : .035;
+  const i = nota * 2;
+  chal(t.kuy[i % t.kuy.length], .38, kuch, t.tur);
+  setTimeout(() => chal(t.kuy[(i + 1) % t.kuy.length], .38, kuch, t.tur), 350);
+  chal(t.bas[Math.floor(nota / 4) % 2] * (nota % 2 ? 1.5 : 1), .5, .06, "sine");
+}
+function skyOvoz() {
+  musiqaBosildi();
+  el("skyMusiqaTugma").textContent = musiqaYoniq ? "🎵 Musiqa yoqilgan" : "🎵 Musiqani yoqish";
+}
+el("skyMaydon").onpointerdown = e => { e.preventDefault(); skyBos(); };
+
 let tanlanganAmal = null;
 
 function odamTugma(p, izoh) {
@@ -1726,7 +2107,7 @@ function chizish() {
   } else {
     el("holat").textContent = "O'tirganlar: " + soni + "/30 (kamida " + MIN + ")";
   }
-  document.body.className = unoOchiq ? "prizma" : krokoOchiq ? "dengiz" : oyin && !el("mafia").hidden ? oyin.bosqich : "";
+  document.body.className = skyOchiq ? "skyline" : unoOchiq ? "prizma" : krokoOchiq ? "dengiz" : oyin && !el("mafia").hidden ? oyin.bosqich : "";
   const meniki = oyin ? oyin.odam[men] : null;
   el("stiker").hidden = !meniki;
   el("stiker").textContent = meniki ? (meniki.tirik ? belgi[meniki.rol] : "🕊") : "";
