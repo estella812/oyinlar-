@@ -1459,8 +1459,8 @@ async function kodBilanKir(kod) {
   else el("uLXabar").textContent = "Xona to'la yoki o'yin boshlanib ketgan";
 }
 function taklif() {
-  const havola = location.origin + location.pathname + "?x=" + uKod;
-  const matn = "PRISMA o'ynaymiz! Xona kodi: " + uKod;
+  const havola = "https://t.me/intellectual_games7_bot";
+  const matn = "PRISMA o'ynaymiz! Botda O'yinlar tugmasi, keyin Prisma. Xona kodi: " + uKod;
   const ulash = "https://t.me/share/url?url=" + encodeURIComponent(havola) + "&text=" + encodeURIComponent(matn);
   if (tg.openTelegramLink && user) tg.openTelegramLink(ulash);
   else window.open(ulash, "_blank");
@@ -2329,6 +2329,48 @@ xona.on("value", s => {
 function ochish() { el("menu").hidden = true; el("mafia").hidden = false; chizish(); }
 function qaytish() { ovozdanChiq(); el("mafia").hidden = true; el("menu").hidden = false; document.body.className = ""; }
 function tezOrada() { el("xabar").textContent = "⏳ Tez orada qo'shiladi!"; }
+</script>
+<script>
+(() => {
+  const TEKSHIR = "https://oyinbot.jamolovazarina54.workers.dev/tekshir";
+  const GURUH = "https://t.me/+FoIfr2ouk1cwNWEy";
+  const KANAL = "https://t.me/Intellectual_games_club";
+  const BOT = "https://t.me/intellectual_games7_bot";
+  const w = window.Telegram && window.Telegram.WebApp;
+  const parda = document.createElement("div");
+  parda.id = "darvoza";
+  parda.style.cssText = "position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; justify-content:center; gap:12px; padding:28px; text-align:center; color:#eef1ff; font-size:15px; background:linear-gradient(160deg,#050818,#1a1550 55%,#070a22)";
+  document.body.appendChild(parda);
+  function ochLink(u) { if (w && w.initData && w.openTelegramLink) w.openTelegramLink(u); else window.open(u, "_blank"); }
+  function chiz(sarlavha, matn, tugmalar) {
+    parda.textContent = "";
+    const h = document.createElement("h2"); h.textContent = sarlavha; parda.appendChild(h);
+    const p = document.createElement("p"); p.textContent = matn; parda.appendChild(p);
+    tugmalar.forEach(t => { const b = document.createElement("button"); b.className = "oyin"; b.textContent = t[0]; b.onclick = t[1]; parda.appendChild(b); });
+  }
+  async function tekshir() {
+    if (!(w && w.initData)) {
+      const kod = new URLSearchParams(location.search).get("x");
+      chiz("🔒 Bot orqali oching", "O'yinlar faqat botimizdagi O'yinlar tugmasi orqali ochiladi." + (kod ? " Xona kodi: " + kod : ""), [["Botga o'tish", () => ochLink(BOT)]]);
+      return;
+    }
+    chiz("Tekshirilmoqda...", "Bir soniya kuting", []);
+    try {
+      const r = await fetch(TEKSHIR, { method: "POST", body: w.initData });
+      const j = await r.json();
+      if (j.kanal && j.guruh) { parda.remove(); return; }
+      if (j.xato) throw new Error("xato");
+      const t = [];
+      if (!j.guruh) t.push(["💬 Guruhga qo'shilish", () => ochLink(GURUH)]);
+      if (!j.kanal) t.push(["📢 Kanalga qo'shilish", () => ochLink(KANAL)]);
+      t.push(["✅ Qo'shildim, tekshirish", tekshir]);
+      chiz("🔐 Avval bizga qo'shiling", "O'ynash uchun quyidagiga a'zo bo'ling, keyin tekshirish tugmasini bosing.", t);
+    } catch (e) {
+      chiz("⚠️ Tekshirib bo'lmadi", "Internetni tekshirib, qayta urinib ko'ring.", [["Qayta urinish", tekshir]]);
+    }
+  }
+  tekshir();
+})();
 </script>
 </body>
 </html>
