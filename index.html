@@ -47,6 +47,8 @@ button:active { transform:scale(.96); }
 .tor .doira { width:42px; height:42px; }
 .doira img { width:100%; height:100%; object-fit:cover; }
 .odam .nom { display:block; background:#00000066; border-radius:9px; padding:2px 4px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.tor .odam { position:relative; }
+.odam .ovozSoni { position:absolute; top:-9px; right:6px; min-width:24px; height:24px; line-height:24px; padding:0 4px; box-sizing:border-box; border-radius:12px; background:#ff2e4d; color:#ffffff; border:2px solid #ffffff; font-size:14px; font-weight:bold; text-align:center; z-index:5; }
 .odam.olik { opacity:.4; } .odam.olik .doira { filter:grayscale(1); box-shadow:none; }
 .odam.sherik .doira { border-color:#ff4d5e; }
 .odam.mumkin .doira { border-style:dashed; }
@@ -509,6 +511,9 @@ function hisobla(o) {
   } else if (o.bosqich === "kun") {
     const ovozlar = t.map(k => ol(k, "ovoz")).filter(Boolean);
     const top = engKop(ovozlar);
+    const jami = {};
+    ovozlar.forEach(v => jami[v] = yoki(jami[v], 0) + 1);
+    const hisobot = Object.keys(jami).sort((a, b) => jami[b] - jami[a]).map(v => (v === "yoq" ? "Hech kimni" : o.odam[v].ism) + " — " + jami[v]).join(", ");
     if (top.length === 1 && top[0] !== "yoq") {
       const n = top[0];
       o.odam[n].tirik = false;
@@ -524,6 +529,7 @@ function hisobla(o) {
     } else {
       o.xabar = "🤝 Bugun hech kim chiqarilmadi";
     }
+    if (hisobot) o.xabar += "\n🗳 Ovozlar: " + hisobot;
     o.natija = null;
     o.bosqich = "tun";
     o.kun++;
@@ -2029,6 +2035,22 @@ function markazTugma(matn, bos) {
   return b;
 }
 
+function ovozlarSoni(o) {
+  const soni = {};
+  const tanlov = yoki(o.tanlov, {});
+  const men_ = o.odam[men];
+  let amal = "";
+  if (o.bosqich === "kun") amal = "ovoz";
+  if (o.bosqich === "tun" && men_ && men_.tirik && mafiyaRollari.includes(men_.rol)) amal = "oldir";
+  if (!amal) return soni;
+  tiriklar(o).forEach(k => {
+    if (amal === "oldir" && !mafiyaRollari.includes(o.odam[k].rol)) return;
+    const n = tanlov[k + "_" + amal];
+    if (n) soni[n] = yoki(soni[n], 0) + 1;
+  });
+  return soni;
+}
+
 function maydonniChizish() {
   const maydon = el("maydon");
   maydon.textContent = "";
@@ -2046,13 +2068,14 @@ function maydonniChizish() {
   const mumkin = amal ? nishonlar(oyin, men, amal) : [];
   const mafiyaman = meniki && mafiyaRollari.includes(meniki.rol);
 
+  const sonlar = ovozlarSoni(oyin);
   const markaz = document.createElement("div");
   markaz.id = "markaz";
   const savol = document.createElement("div");
   savol.textContent = amal ? amalNomi[amal] : oyin.bosqich === "tun" ? "🌙 Shahar uxlayapti" : "☀️ Kim mafiya?";
   markaz.appendChild(savol);
   if (royxat.length > 1) royxat.forEach(a => markaz.appendChild(markazTugma((a === amal ? "▶ " : "") + (a === "oldir" ? "O'ldirish" : "Izlash"), () => { tanlanganAmal = a; maydonniChizish(); })));
-  if (amal === "ovoz") markaz.appendChild(markazTugma((tanlov[men + "_ovoz"] === "yoq" ? "✅ " : "") + "🤝 Hech kimni", () => tanla("ovoz", "yoq")));
+  if (amal === "ovoz") markaz.appendChild(markazTugma((tanlov[men + "_ovoz"] === "yoq" ? "✅ " : "") + "🤝 Hech kimni" + (sonlar.yoq ? " · " + sonlar.yoq : ""), () => tanla("ovoz", "yoq")));
   maydon.appendChild(markaz);
 
   tartib.forEach((k, i) => {
@@ -2069,6 +2092,12 @@ function maydonniChizish() {
       b.className += " mumkin";
       if (tanlov[men + "_" + amal] === k) b.className += " tanlandi";
       b.onclick = () => tanla(amal, k);
+    }
+    if (sonlar[k]) {
+      const nishoncha = document.createElement("span");
+      nishoncha.className = "ovozSoni";
+      nishoncha.textContent = sonlar[k];
+      b.appendChild(nishoncha);
     }
     maydon.appendChild(b);
   });
